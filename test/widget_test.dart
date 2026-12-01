@@ -8,7 +8,10 @@ void main() {
   testWidgets('first start shows the welcome form', (tester) async {
     // No learner yet. The database itself is covered by test/data.
     await tester.pumpWidget(ProviderScope(
-      overrides: [learnerProvider.overrideWith((ref) => Stream.value(null))],
+      overrides: [
+        learnerProvider.overrideWith((ref) => Stream.value(null)),
+        learnersProvider.overrideWith((ref) => Stream.value(const [])),
+      ],
       child: const MathMeApp(),
     ));
     for (var i = 0; i < 40 && find.text('Start').evaluate().isEmpty; i++) {

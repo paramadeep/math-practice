@@ -20,6 +20,7 @@ class ProfileScreen extends ConsumerWidget {
     final learners = ref.watch(learnersProvider).value ?? const [];
     final cur = ref.watch(curriculumProvider).value;
     final attempts = ref.watch(attemptsProvider).value ?? const [];
+    final sync = ref.watch(syncProvider);
     if (learner == null || cur == null) return const Center(child: Text('Set up your profile on the Today tab first.'));
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
@@ -34,7 +35,34 @@ class ProfileScreen extends ConsumerWidget {
             title: Text(learner.name, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
             subtitle: Text('${placeLabel(learner, cur)}\n${attempts.length} answer${attempts.length == 1 ? '' : 's'} so far'),
             childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            children: [LearnerForm(key: ValueKey(learner.id), existing: learner, submitLabel: 'Save changes')],
+            children: [
+              LearnerForm(key: ValueKey(learner.id), existing: learner, submitLabel: 'Save changes'),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  style: TextButton.styleFrom(foregroundColor: wrong),
+                  icon: const Icon(Icons.person_remove_outlined),
+                  label: Text('Remove ${learner.name}'),
+                  onPressed: () async {
+                    final ok = await showDialog<bool>(
+                      context: context,
+                      builder: (c) => AlertDialog(
+                        title: Text('Remove ${learner.name}?'),
+                        content: const Text('They will no longer be listed on this or the other devices at home.'),
+                        actions: [
+                          TextButton(onPressed: () => Navigator.of(c).pop(false), child: const Text('Cancel')),
+                          FilledButton(onPressed: () => Navigator.of(c).pop(true), child: const Text('Remove')),
+                        ],
+                      ),
+                    );
+                    if (ok != true) return;
+                    await ref.read(repoProvider).removeLearner(learner.id);
+                    await ref.read(syncProvider.notifier).now();
+                  },
+                ),
+              ),
+            ],
           ),
         ),
         if (learners.length > 1) ...[
@@ -62,9 +90,28 @@ class ProfileScreen extends ConsumerWidget {
           label: const Text('Add another learner (for brothers, sisters, classmates)'),
         ),
         const SizedBox(height: 18),
+        if (sync.on) ...[
+          Text('Home sync', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          Text(sync.error ??
+              'On. Progress is shared with the other devices at home through this Mac.'
+                  '${sync.last == null ? '' : ' Last synced at ${TimeOfDay.fromDateTime(sync.last!).format(context)}.'}'),
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: sync.busy ? null : () => ref.read(syncProvider.notifier).now(),
+              icon: const Icon(Icons.sync),
+              label: Text(sync.busy ? 'Syncing…' : 'Sync now'),
+            ),
+          ),
+          const SizedBox(height: 18),
+        ],
         Text('Backup', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
-        const Text('Your progress lives only on this device. Save a backup file to move it to another device or to share it with a teacher.'),
+        Text(sync.on
+            ? 'A backup file is a copy you keep, or share with a teacher.'
+            : 'Your progress lives only on this device. Save a backup file to move it to another device or to share it with a teacher.'),
         const SizedBox(height: 10),
         Row(children: [
           Expanded(
@@ -102,9 +149,11 @@ class ProfileScreen extends ConsumerWidget {
         Text('About', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
         const Text(
-          'MathMe maps your practice onto your syllabus. Chapter lists come from the official textbooks. '
+          'MathMe maps your practice onto your syllabus. The map has every chapter of the Samacheer Kalvi (Grades 1-10) '
+          'and NIOS Open Basic Education maths books. '
           'Practice is ready for: number facts; Samacheer Kalvi Grade 6 Term III (Fractions, Integers); NIOS Level C (Integers). '
-          'More chapters are being added.\n\nNo account, no ads, no tracking. Nothing leaves this device unless you save a backup.',
+          'More chapters are being added.\n\nNo account, no ads, no tracking. Progress stays at home: on this device, '
+          'and on your home Mac if you opened MathMe from it.',
         ),
       ],
     );

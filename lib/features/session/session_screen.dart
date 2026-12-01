@@ -12,6 +12,7 @@ import '../../domain/answer_check.dart';
 import '../../domain/curriculum.dart';
 import '../../domain/errors.dart';
 import '../../domain/mastery.dart';
+import '../../domain/path.dart';
 import '../../domain/question.dart';
 import '../../domain/session.dart';
 import '../../domain/templates/registry.dart';
@@ -23,7 +24,7 @@ import '../../ui/math_text.dart';
 class SessionScreen extends ConsumerStatefulWidget {
   const SessionScreen({super.key, required this.kind, required this.skillIds, this.level, this.mcq = true});
 
-  /// practice | review | fluency | quick
+  /// practice | review | fluency | quick | workout
   final String kind;
   final List<String> skillIds;
   final int? level;
@@ -72,6 +73,11 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
 
   bool get _timed => _runner?.config.timeLimit != null;
 
+  /// Quick feedback, no explanations: games, speed drills and the warm-up.
+  bool get _fast => widget.kind == 'quick' || widget.kind == 'fluency' || _runner?.part?.kind == PartKind.warmup;
+
+  bool get _workout => widget.kind == 'workout';
+
   // Kept so dispose() never touches `ref` (unsafe after unmount).
   late final Repo _repo = ref.read(repoProvider);
 
@@ -99,16 +105,28 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       if (learner == null) throw StateError('No learner yet. Set up your profile on the Today tab first.');
       await ref.read(attemptsProvider.future);
       if (!mounted) return;
-      final skills = [for (final id in widget.skillIds) ?cur.skills[id]];
-      if (skills.isEmpty) throw StateError('Nothing to practise.');
       final standings = ref.read(standingsProvider);
       int held(Skill s) => standings[s.id]?.level ?? 0;
-      final config = switch (widget.kind) {
-        'review' => SessionConfig.review(skills.first, held(skills.first), templateById),
-        'fluency' => SessionConfig.fluency(skills.first, templateById),
-        'quick' => SessionConfig.quick(skills, widget.level ?? 1, mcq: widget.mcq),
-        _ => SessionConfig.practice(skills.first, held(skills.first), templateById),
-      };
+      late final SessionConfig config;
+      if (_workout) {
+        final parts = ref.read(workoutPlanProvider);
+        if (parts.isEmpty) throw StateError('Nothing to practise yet for your term. Try the number facts game.');
+        config = SessionConfig.workout(parts);
+      } else {
+        final skills = [for (final id in widget.skillIds) ?cur.skills[id]];
+        if (skills.isEmpty) throw StateError('Nothing to practise.');
+        config = switch (widget.kind) {
+          'review' => SessionConfig.review(skills.first, held(skills.first), templateById),
+          'fluency' => SessionConfig.fluency(skills.first, templateById),
+          'quick' => SessionConfig.quick(skills, widget.level ?? 1, mcq: widget.mcq),
+          _ => SessionConfig.practice(skills.first, held(skills.first), templateById,
+              start: ref.read(pathEngineProvider)?.startLevel(
+                  skills.first, standings[skills.first.id] ?? Standing.empty(skills.first.id), placeOf(learner))),
+        };
+      }
+      final skills = config.skills;
+      // Questions from the last two days are skipped when another one can be made.
+      final avoid = await _repo.recentQuestionKeys(learner.id, DateTime.now().subtract(SessionRunner.avoidWindow));
       final seed = newId();
       final id = await _repo.startSession(learnerId: learner.id, kind: config.kind.name, skillIds: [for (final s in skills) s.id], seed: seed);
       if (!mounted) return;
@@ -117,7 +135,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
         _before = standings;
         _learnerId = learner.id;
         _sessionId = id;
-        _runner = SessionRunner(config, seed, templateById);
+        _runner = SessionRunner(config, seed, templateById, avoid: avoid);
       });
       _total.start();
       if (_timed) {
@@ -144,7 +162,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       return;
     }
     setState(() {
-      _q = runner.next();
+      _q = runner.next(elapsed: _total.elapsed);
       _typed = '';
       _formatHint = null;
       _fb = null;
@@ -188,13 +206,14 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
           expectedMs: q.expectedMs,
           answer: shown,
           errorKind: result.correct ? null : result.error,
+          prompt: q.prompt,
         );
     _saving = false;
     if (!mounted) return;
     _runner!.record(q, correct: result.correct, ms: ms);
     _results.add(_Result(q, result.correct, ms, result.error));
     setState(() => _fb = _Feedback(correct: result.correct, error: result.error, note: result.note, picked: shown));
-    if (_timed) {
+    if (_fast) {
       _advance = Timer(Duration(milliseconds: result.correct ? 250 : 1400), _next);
     } else if (result.correct) {
       _advance = Timer(const Duration(milliseconds: 900), _next);
@@ -208,6 +227,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     _total.stop();
     setState(() => _finished = true);
     if (_sessionId != null) await _repo.endSession(_sessionId!);
+    if (mounted) unawaited(ref.read(syncProvider.notifier).now());
   }
 
   /// "Go again": same kind and skills, new questions, fresh summary.
@@ -279,6 +299,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
 
   String get _title {
     if (widget.kind == 'quick') return 'Number facts game';
+    if (_workout) return 'Workout';
     if (_skills.isEmpty) return '';
     return _skills.first.title;
   }
@@ -300,7 +321,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
               child: Center(
                 child: Text(
                   _timed
-                      ? '${(_runner!.config.timeLimit!.inSeconds - _total.elapsed.inSeconds).clamp(0, 999)} s'
+                      ? _clock(_runner!.config.timeLimit! - _total.elapsed)
                       : '${(_results.length + (_fb == null ? 1 : 0)).clamp(1, _runner!.config.questionCount!)} / ${_runner!.config.questionCount}',
                   style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
                 ),
@@ -324,10 +345,18 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     );
   }
 
+  /// "45 s", or "8:05" for a minute or more.
+  static String _clock(Duration left) {
+    final s = left.inSeconds.clamp(0, 99999);
+    return s < 60 ? '$s s' : '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+  }
+
   Widget _play(BuildContext context) {
     final q = _q!;
     final t = Theme.of(context).textTheme;
     final runner = _runner!;
+    final part = runner.part;
+    final partSkill = part == null ? null : _skills.where((s) => s.id == q.skillId).firstOrNull;
     final progress = _timed
         ? _total.elapsed.inMilliseconds / runner.config.timeLimit!.inMilliseconds
         : _results.length / runner.config.questionCount!;
@@ -342,6 +371,20 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     return Column(
       children: [
         LinearProgressIndicator(value: progress.clamp(0, 1), minHeight: 6, color: teal, backgroundColor: levelColor(0)),
+        if (part != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+            child: Row(children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                decoration: BoxDecoration(color: (part.kind == PartKind.challenge ? saffron : teal).withValues(alpha: 0.14), borderRadius: BorderRadius.circular(10)),
+                child: Text(part.title,
+                    style: TextStyle(fontWeight: FontWeight.w800, color: part.kind == PartKind.challenge ? saffron : teal)),
+              ),
+              const SizedBox(width: 8),
+              if (partSkill != null) Expanded(child: Text(partSkill.title, overflow: TextOverflow.ellipsis, style: t.bodyMedium)),
+            ]),
+          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
           child: Row(children: [
@@ -423,7 +466,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
             for (var i = 0; i < buttons.length; i += 2)
               Row(children: [Expanded(child: buttons[i]), if (i + 1 < buttons.length) Expanded(child: buttons[i + 1]) else const Expanded(child: SizedBox())]),
           ]);
-    return Column(mainAxisSize: MainAxisSize.min, children: [grid, if (_fb != null && !_fb!.correct && !_timed) _nextButton()]);
+    return Column(mainAxisSize: MainAxisSize.min, children: [grid, if (_fb != null && !_fb!.correct && !_fast) _nextButton()]);
   }
 
   Color? _choiceColor(Question q, String key) {
@@ -467,7 +510,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
           Flexible(child: MathText(q.answerLabel, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: ink))),
         ]),
         if (fb.note != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(fb.note!)),
-        if (!_timed) ...[
+        if (!_fast) ...[
           if (fb.error != null && fb.error != 'other' && fb.note == null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(tipFor(fb.error))),
           const SizedBox(height: 8),
           MathText(q.explanation, style: const TextStyle(fontSize: 16, color: ink, height: 1.5)),
@@ -490,10 +533,12 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        Text(_timed ? 'Time!' : 'Done', style: t.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
+        Text(_workout ? 'Workout done!' : (_timed ? 'Time!' : 'Done'), style: t.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: 4),
         Text(
-          _timed ? '$right right in ${_runner!.config.timeLimit!.inSeconds} seconds' : '$right of ${_results.length} right',
+          _workout
+              ? '$right of ${_results.length} right in ${_runner!.config.timeLimit!.inMinutes} minutes'
+              : (_timed ? '$right right in ${_runner!.config.timeLimit!.inSeconds} seconds' : '$right of ${_results.length} right'),
           style: t.titleLarge,
         ),
         if (widget.kind == 'quick' && best > 0) Text(right >= best ? 'Your best score!' : 'Your best: $best', style: t.bodyMedium?.copyWith(color: saffron, fontWeight: FontWeight.w700)),
@@ -513,7 +558,8 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
         Text('Green: right · Yellow: right but slow · Red: wrong', style: t.bodySmall?.copyWith(color: Colors.black45)),
         const SizedBox(height: 20),
         if (widget.kind != 'quick')
-          for (final s in _skills) _levelChange(context, s, _before[s.id] ?? Standing.empty(s.id), after[s.id] ?? Standing.empty(s.id)),
+          for (final s in _skills.where((s) => _results.any((r) => r.question.skillId == s.id)))
+            _levelChange(context, s, _before[s.id] ?? Standing.empty(s.id), after[s.id] ?? Standing.empty(s.id)),
         if (sortedMistakes.isNotEmpty) ...[
           const SizedBox(height: 12),
           Text('Watch out for', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
@@ -522,7 +568,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
             Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('• ${tipFor(m.key)}')),
         ],
         const SizedBox(height: 24),
-        FilledButton(onPressed: _restart, child: const Text('Go again')),
+        FilledButton(onPressed: _restart, child: Text(_workout ? 'Another 10 minutes' : 'Go again')),
         const SizedBox(height: 10),
         OutlinedButton(onPressed: () => context.canPop() ? context.pop() : context.go('/'), child: const Text('Done')),
       ],
@@ -530,6 +576,11 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
   }
 
   static const _right = Color(0xFF2E9E5B);
+
+  int _targetOf(Skill s) {
+    final l = ref.read(learnerProvider).value;
+    return targetFor(s, l == null ? null : placeOf(l));
+  }
 
   Widget _levelChange(BuildContext context, Skill s, Standing before, Standing after) {
     final t = Theme.of(context).textTheme;
@@ -549,7 +600,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
             LevelChip(after.level),
           ]),
           const SizedBox(height: 10),
-          LevelBar(level: after.level, target: s.targetLevel, maxLevel: s.maxLevel),
+          LevelBar(level: after.level, target: _targetOf(s), maxLevel: s.maxLevel),
           const SizedBox(height: 8),
           Text(
             up

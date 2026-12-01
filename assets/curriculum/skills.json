@@ -9,41 +9,544 @@
         "id": "base.facts.add",
         "title": "Addition facts",
         "summary": "Add single digits fast; add a digit to a two-digit number with carrying.",
+        "ref": "Samacheer Grade 1 Term II Numbers 2.3 Addition (not exceeding 20); Grade 2 Term II Numbers 2.4 Addition up to 99 with regrouping",
         "targetLevel": 2,
         "maxLevel": 2,
+        "targets": [
+          {
+            "grade": 1,
+            "term": 2,
+            "level": 1
+          },
+          {
+            "grade": 2,
+            "term": 2,
+            "level": 2
+          }
+        ],
         "prereqs": [],
-        "templates": ["facts.add"]
+        "templates": [
+          "facts.add"
+        ]
       },
       {
         "id": "base.facts.sub",
         "title": "Subtraction facts",
         "summary": "Subtract single digits fast; subtract with borrowing.",
+        "ref": "Samacheer Grade 1 Term III Numbers 2.1 Subtraction; Grade 2 Term II Numbers 2.5 Subtraction up to 99 with regrouping",
         "targetLevel": 2,
         "maxLevel": 2,
-        "prereqs": ["base.facts.add"],
-        "templates": ["facts.sub"]
+        "targets": [
+          {
+            "grade": 1,
+            "term": 3,
+            "level": 1
+          },
+          {
+            "grade": 2,
+            "term": 2,
+            "level": 2
+          }
+        ],
+        "prereqs": [
+          "base.facts.add"
+        ],
+        "templates": [
+          "facts.sub"
+        ]
       },
       {
         "id": "base.facts.mul",
         "title": "Times tables",
         "summary": "Tables 2 to 12, fast.",
+        "ref": "Samacheer Grade 3 Term II Numbers 1.4 Multiplication tables of 2, 3, 4, 5 and 10; Grade 4 Term II Numbers (tables 7 and 8)",
         "targetLevel": 2,
         "maxLevel": 2,
+        "targets": [
+          {
+            "grade": 3,
+            "term": 2,
+            "level": 1
+          },
+          {
+            "grade": 4,
+            "term": 2,
+            "level": 2
+          }
+        ],
         "prereqs": [],
-        "templates": ["facts.mul"]
+        "templates": [
+          "facts.mul"
+        ]
       },
       {
         "id": "base.facts.div",
         "title": "Division facts",
         "summary": "Divide using the tables 2 to 12.",
+        "ref": "Samacheer Grade 3 Term III Numbers 2.3 Multiplication and Division; Grade 4 Term III Numbers 2.1 Division",
         "targetLevel": 2,
         "maxLevel": 2,
-        "prereqs": ["base.facts.mul"],
-        "templates": ["facts.div"]
+        "targets": [
+          {
+            "grade": 3,
+            "term": 3,
+            "level": 1
+          },
+          {
+            "grade": 4,
+            "term": 3,
+            "level": 2
+          }
+        ],
+        "prereqs": [
+          "base.facts.mul"
+        ],
+        "templates": [
+          "facts.div"
+        ]
       }
     ]
   },
   "chapters": {
+    "tn.g3.t1.numbers": {
+      "source": "Samacheer Kalvi Mathematics, Grade 3 Term I, Unit 2 Numbers (English medium): numbers to 999, place value, comparison, ordering, addition and subtraction, estimation.",
+      "skills": [
+        {
+          "id": "tn.g3.t1.numbers.place-value",
+          "title": "Place value and expanded form",
+          "summary": "The value of each digit in numbers up to 999; from expanded form to the number.",
+          "section": "2.1",
+          "ref": "Term I Unit 2: place value, expanded form",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": [],
+          "templates": [
+            "whole.place-value.3"
+          ]
+        },
+        {
+          "id": "tn.g3.t1.numbers.compare-order",
+          "title": "Compare and order numbers",
+          "summary": "Compare with <, = and >; ascending and descending order; make the largest and smallest numbers from digits.",
+          "section": "2.2-2.3",
+          "ref": "Term I Unit 2: comparison, ordering, forming 3-digit numbers",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": [
+            "tn.g3.t1.numbers.place-value"
+          ],
+          "templates": [
+            "whole.compare.3"
+          ]
+        },
+        {
+          "id": "tn.g3.t1.numbers.add",
+          "title": "Add 3-digit numbers",
+          "summary": "Column addition with and without regrouping.",
+          "section": "2.4",
+          "ref": "Term I Unit 2: addition of three-digit numbers",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": [
+            "base.facts.add"
+          ],
+          "templates": [
+            "whole.add.3"
+          ]
+        },
+        {
+          "id": "tn.g3.t1.numbers.subtract",
+          "title": "Subtract 3-digit numbers",
+          "summary": "Column subtraction with and without regrouping.",
+          "section": "2.4",
+          "ref": "Term I Unit 2: subtraction",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": [
+            "base.facts.sub"
+          ],
+          "templates": [
+            "whole.sub.3"
+          ]
+        },
+        {
+          "id": "tn.g3.t1.numbers.estimate",
+          "title": "Round to the nearest 10 and estimate",
+          "summary": "Round 2-digit numbers to the nearest ten; estimate sums and differences.",
+          "section": "2.5",
+          "ref": "Term I Unit 2: estimation",
+          "targetLevel": 2,
+          "maxLevel": 2,
+          "prereqs": [],
+          "templates": [
+            "whole.round"
+          ]
+        }
+      ]
+    },
+    "tn.g3.t2.numbers": {
+      "source": "Samacheer Kalvi Mathematics, Grade 3 Term II, Unit 1 Numbers (English medium): multiplication (tables, standard algorithm, lattice, daily-life problems).",
+      "skills": [
+        {
+          "id": "tn.g3.t2.numbers.multiply",
+          "title": "Multiply a 2-digit number by a 1-digit number",
+          "summary": "Times 10, 1 and 0; the standard method with carrying; partial products; word problems.",
+          "section": "1.6-1.8",
+          "ref": "Term II Unit 1: standard algorithm, lattice multiplication, daily-life problems",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": [
+            "base.facts.mul"
+          ],
+          "templates": [
+            "whole.mul.2x1"
+          ]
+        }
+      ]
+    },
+    "tn.g3.t3.numbers": {
+      "source": "Samacheer Kalvi Mathematics, Grade 3 Term III, Unit 2 Numbers (English medium): division as equal sharing, repeated subtraction and grouping.",
+      "skills": [
+        {
+          "id": "tn.g3.t3.numbers.divide",
+          "title": "Divide: share and group equally",
+          "summary": "Divide 2-digit numbers by a 1-digit number; equal sharing and grouping.",
+          "section": "2.1-2.3",
+          "ref": "Term III Unit 2: equal sharing, equal grouping, multiplication and division",
+          "targetLevel": 1,
+          "maxLevel": 4,
+          "prereqs": [
+            "base.facts.div"
+          ],
+          "templates": [
+            "whole.div.2by1"
+          ]
+        }
+      ]
+    },
+    "tn.g4.t1.numbers": {
+      "source": "Samacheer Kalvi Mathematics, Grade 4 Term I, Unit 2 Numbers (English medium): numbers to 10,000, forming and ordering numbers, addition and subtraction of 4-digit numbers.",
+      "skills": [
+        {
+          "id": "tn.g4.t1.numbers.place-value",
+          "title": "Place value up to 10,000",
+          "summary": "The value of each digit in 4-digit numbers; expanded form; regrouped parts.",
+          "section": "2.1",
+          "ref": "Term I Unit 2: number sequence up to 10,000",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": [
+            "tn.g3.t1.numbers.place-value"
+          ],
+          "templates": [
+            "whole.place-value.4"
+          ]
+        },
+        {
+          "id": "tn.g4.t1.numbers.compare-order",
+          "title": "Form, compare and order 4-digit numbers",
+          "summary": "Smallest and largest numbers from digits; ascending and descending order.",
+          "section": "2.2.1-2.2.2",
+          "ref": "Term I Unit 2: forming numbers, ascending and descending order",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": [
+            "tn.g4.t1.numbers.place-value",
+            "tn.g3.t1.numbers.compare-order"
+          ],
+          "templates": [
+            "whole.compare.4"
+          ]
+        },
+        {
+          "id": "tn.g4.t1.numbers.add",
+          "title": "Add 4-digit numbers",
+          "summary": "Column addition with and without regrouping.",
+          "section": "2.3.1-2.3.2",
+          "ref": "Term I Unit 2: addition of four-digit numbers",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": [
+            "tn.g3.t1.numbers.add"
+          ],
+          "templates": [
+            "whole.add.4"
+          ]
+        },
+        {
+          "id": "tn.g4.t1.numbers.subtract",
+          "title": "Subtract 4-digit numbers",
+          "summary": "Column subtraction with and without regrouping, including across zeros.",
+          "section": "2.3.3-2.3.4",
+          "ref": "Term I Unit 2: subtraction with and without regrouping",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": [
+            "tn.g3.t1.numbers.subtract"
+          ],
+          "templates": [
+            "whole.sub.4"
+          ]
+        }
+      ]
+    },
+    "tn.g4.t2.fraction": {
+      "source": "Samacheer Kalvi Mathematics, Grade 4 Term II, Unit 5 Fraction (English medium): half, quarter and three-fourths; the fractional part of a collection.",
+      "skills": [
+        {
+          "id": "tn.g4.t2.fraction.part-of",
+          "title": "Half, quarter and three-fourths of a number",
+          "summary": "Find a fraction of a collection: half of 18, a quarter of 20, 3/4 of 20.",
+          "section": "5.1",
+          "ref": "Term II Unit 5: the fractional part of a collection",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": [
+            "base.facts.div"
+          ],
+          "templates": [
+            "frac.of-amount"
+          ]
+        }
+      ]
+    },
+    "tn.g4.t2.numbers": {
+      "source": "Samacheer Kalvi Mathematics, Grade 4 Term II, Unit 2 Numbers (English medium): tables, multiplying by 1 and 0, order of multiplication, 3-digit by 1-digit numbers.",
+      "skills": [
+        {
+          "id": "tn.g4.t2.numbers.multiply",
+          "title": "Multiply a 3-digit number by a 1-digit number",
+          "summary": "Times 10, 100, 1 and 0; the standard method with carrying; partial products; word problems.",
+          "ref": "Term II Unit 2: standard algorithm, 3-digit by 1-digit (lattice)",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": [
+            "base.facts.mul",
+            "tn.g3.t2.numbers.multiply"
+          ],
+          "templates": [
+            "whole.mul.3x1"
+          ]
+        }
+      ]
+    },
+    "tn.g4.t3.numbers": {
+      "source": "Samacheer Kalvi Mathematics, Grade 4 Term III, Unit 2 Numbers (English medium): division, word problems with four operations, estimating sums and differences, partial products.",
+      "skills": [
+        {
+          "id": "tn.g4.t3.numbers.divide",
+          "title": "Divide by a 1-digit number",
+          "summary": "Divide 3- and 4-digit numbers by a 1-digit number; zeros in the quotient; remainders; word problems.",
+          "section": "2.1.1-2.1.2",
+          "ref": "Term III Unit 2: to divide a given number by another number in various ways",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": [
+            "tn.g3.t3.numbers.divide",
+            "tn.g4.t2.numbers.multiply"
+          ],
+          "templates": [
+            "whole.div.4by1"
+          ]
+        },
+        {
+          "id": "tn.g4.t3.numbers.estimate",
+          "title": "Estimate sums and differences",
+          "summary": "Round to the nearest 10, 100 and 1,000; estimate before you calculate.",
+          "section": "2.1.3",
+          "ref": "Term III Unit 2: estimating sums and differences",
+          "targetLevel": 4,
+          "maxLevel": 4,
+          "prereqs": [
+            "tn.g3.t1.numbers.estimate",
+            "tn.g4.t1.numbers.add",
+            "tn.g4.t1.numbers.subtract"
+          ],
+          "templates": [
+            "whole.round"
+          ]
+        }
+      ]
+    },
+    "tn.g5.t1.numbers": {
+      "source": "Samacheer Kalvi Mathematics, Grade 5 Term I, Unit 2 Numbers (English medium): numbers beyond 10,000, place value chart, order, and the four operations.",
+      "skills": [
+        {
+          "id": "tn.g5.t1.numbers.place-value",
+          "title": "Place value beyond 10,000",
+          "summary": "The value of each digit in 5-digit numbers; the place value chart.",
+          "section": "2.1-2.2",
+          "ref": "Term I Unit 2: numbers beyond 10,000, place value chart",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": [
+            "tn.g4.t1.numbers.place-value"
+          ],
+          "templates": [
+            "whole.place-value.5"
+          ]
+        },
+        {
+          "id": "tn.g5.t1.numbers.compare-order",
+          "title": "Compare and order 5-digit numbers",
+          "summary": "Compare, put in ascending and descending order, and form numbers from digits.",
+          "ref": "Term I Unit 2: ascending and descending order of numbers",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": [
+            "tn.g5.t1.numbers.place-value",
+            "tn.g4.t1.numbers.compare-order"
+          ],
+          "templates": [
+            "whole.compare.5"
+          ]
+        },
+        {
+          "id": "tn.g5.t1.numbers.add-sub",
+          "title": "Add and subtract 5-digit numbers",
+          "summary": "Column addition and subtraction with regrouping; word problems.",
+          "section": "2.5.1-2.5.2",
+          "ref": "Term I Unit 2: addition, subtraction",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": [
+            "tn.g4.t1.numbers.add",
+            "tn.g4.t1.numbers.subtract"
+          ],
+          "templates": [
+            "whole.add.5",
+            "whole.sub.5"
+          ]
+        },
+        {
+          "id": "tn.g5.t1.numbers.multiply",
+          "title": "Multiply a 3-digit number by a 2-digit number",
+          "summary": "Times 10 and 100; the standard method with two partial products; word problems.",
+          "section": "2.5.3-2.5.4",
+          "ref": "Term I Unit 2: multiplication, three-digit by two-digit numbers",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": [
+            "tn.g4.t2.numbers.multiply"
+          ],
+          "templates": [
+            "whole.mul.3x2"
+          ]
+        },
+        {
+          "id": "tn.g5.t1.numbers.divide",
+          "title": "Divide by a 2-digit number",
+          "summary": "Divide 3- and 4-digit numbers by 2-digit numbers; quotient and remainder; word problems.",
+          "section": "2.5.5-2.5.6",
+          "ref": "Term I Unit 2: division of 4-digit numbers by 2-digit numbers",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": [
+            "tn.g4.t3.numbers.divide"
+          ],
+          "templates": [
+            "whole.div.4by2"
+          ]
+        }
+      ]
+    },
+    "tn.g5.t2.fractions-and-interconcept": {
+      "source": "Samacheer Kalvi Mathematics, Grade 5 Term II, Unit 5 Fractions (English medium): numerator and denominator, comparing simple fractions, proper, improper and mixed fractions.",
+      "skills": [
+        {
+          "id": "tn.g5.t2.fractions-and-interconcept.compare",
+          "title": "Compare simple fractions",
+          "summary": "Compare fractions with the same denominator or the same numerator.",
+          "section": "5.1",
+          "ref": "Term II Unit 5: to compare different simple fractions",
+          "targetLevel": 1,
+          "maxLevel": 2,
+          "prereqs": [
+            "tn.g4.t2.fraction.part-of"
+          ],
+          "templates": [
+            "frac.compare"
+          ]
+        },
+        {
+          "id": "tn.g5.t2.fractions-and-interconcept.mixed",
+          "title": "Improper and mixed fractions",
+          "summary": "Change improper fractions to mixed fractions and back.",
+          "section": "5.1",
+          "ref": "Term II Unit 5: types of fractions, mixed fraction",
+          "targetLevel": 1,
+          "maxLevel": 2,
+          "prereqs": [
+            "base.facts.mul",
+            "base.facts.div"
+          ],
+          "templates": [
+            "frac.improper-mixed"
+          ]
+        }
+      ]
+    },
+    "tn.g5.t2.numbers": {
+      "source": "Samacheer Kalvi Mathematics, Grade 5 Term II, Unit 2 Numbers (English medium): factors and multiples, least common multiple and its uses.",
+      "skills": [
+        {
+          "id": "tn.g5.t2.numbers.factors-lcm",
+          "title": "Factors, multiples and LCM",
+          "summary": "Tell factors from multiples; find the LCM; solve \"when do they meet again?\" problems.",
+          "section": "2.2-2.4",
+          "ref": "Term II Unit 2: factors and multiples, L.C.M., life applications of L.C.M.",
+          "targetLevel": 4,
+          "maxLevel": 4,
+          "prereqs": [
+            "base.facts.mul",
+            "base.facts.div"
+          ],
+          "templates": [
+            "whole.factors"
+          ]
+        }
+      ]
+    },
+    "tn.g5.t3.fractions": {
+      "source": "Samacheer Kalvi Mathematics, Grade 5 Term III, Unit 6 Fractions (English medium): equivalent fractions.",
+      "skills": [
+        {
+          "id": "tn.g5.t3.fractions.equivalent",
+          "title": "Equivalent fractions",
+          "summary": "Find the missing number in two equal fractions.",
+          "section": "6.2",
+          "ref": "Term III Unit 6: equivalent fractions",
+          "targetLevel": 1,
+          "maxLevel": 2,
+          "prereqs": [
+            "base.facts.mul"
+          ],
+          "templates": [
+            "frac.equivalent"
+          ]
+        }
+      ]
+    },
+    "tn.g5.t3.numbers": {
+      "source": "Samacheer Kalvi Mathematics, Grade 5 Term III, Unit 2 Numbers (English medium): estimation.",
+      "skills": [
+        {
+          "id": "tn.g5.t3.numbers.estimate",
+          "title": "Estimate",
+          "summary": "Round to the nearest 10, 100 and 1,000; estimate sums and differences in word problems.",
+          "section": "2.1",
+          "ref": "Term III Unit 2: estimation",
+          "targetLevel": 4,
+          "maxLevel": 4,
+          "prereqs": [
+            "tn.g4.t3.numbers.estimate"
+          ],
+          "templates": [
+            "whole.round"
+          ]
+        }
+      ]
+    },
     "tn.g6.t3.fractions": {
       "source": "Samacheer Kalvi Mathematics, Grade 6 Term III, Chapter 1 Fractions (English medium, 2022 printing), sections 1.1-1.7 and Exercises 1.1-1.2.",
       "skills": [
@@ -55,8 +558,13 @@
           "ref": "Ex 1.1 Q14",
           "targetLevel": 3,
           "maxLevel": 4,
-          "prereqs": ["base.facts.mul", "base.facts.div"],
-          "templates": ["frac.equivalent"]
+          "prereqs": [
+            "base.facts.mul",
+            "base.facts.div"
+          ],
+          "templates": [
+            "frac.equivalent"
+          ]
         },
         {
           "id": "tn.g6.t3.fractions.compare",
@@ -66,8 +574,12 @@
           "ref": "Ex 1.1 Q11, Q15",
           "targetLevel": 3,
           "maxLevel": 4,
-          "prereqs": ["tn.g6.t3.fractions.equivalent"],
-          "templates": ["frac.compare"]
+          "prereqs": [
+            "tn.g6.t3.fractions.equivalent"
+          ],
+          "templates": [
+            "frac.compare"
+          ]
         },
         {
           "id": "tn.g6.t3.fractions.add-sub",
@@ -77,8 +589,12 @@
           "ref": "Ex 1.1 Q3, Q12",
           "targetLevel": 3,
           "maxLevel": 4,
-          "prereqs": ["tn.g6.t3.fractions.equivalent"],
-          "templates": ["frac.add-sub"]
+          "prereqs": [
+            "tn.g6.t3.fractions.equivalent"
+          ],
+          "templates": [
+            "frac.add-sub"
+          ]
         },
         {
           "id": "tn.g6.t3.fractions.improper-mixed",
@@ -88,8 +604,13 @@
           "ref": "Ex 1.1 Q4",
           "targetLevel": 3,
           "maxLevel": 4,
-          "prereqs": ["base.facts.mul", "base.facts.div"],
-          "templates": ["frac.improper-mixed"]
+          "prereqs": [
+            "base.facts.mul",
+            "base.facts.div"
+          ],
+          "templates": [
+            "frac.improper-mixed"
+          ]
         },
         {
           "id": "tn.g6.t3.fractions.add-sub-mixed",
@@ -99,8 +620,13 @@
           "ref": "Ex 1.1 Q1, Q7, Q8; Ex 1.2 Q1-Q3",
           "targetLevel": 3,
           "maxLevel": 4,
-          "prereqs": ["tn.g6.t3.fractions.add-sub", "tn.g6.t3.fractions.improper-mixed"],
-          "templates": ["frac.add-sub-mixed"]
+          "prereqs": [
+            "tn.g6.t3.fractions.add-sub",
+            "tn.g6.t3.fractions.improper-mixed"
+          ],
+          "templates": [
+            "frac.add-sub-mixed"
+          ]
         },
         {
           "id": "tn.g6.t3.fractions.multiply",
@@ -110,8 +636,13 @@
           "ref": "Ex 1.1 Q5, Q9; Ex 1.2 Q4",
           "targetLevel": 3,
           "maxLevel": 4,
-          "prereqs": ["tn.g6.t3.fractions.improper-mixed", "tn.g6.t3.fractions.equivalent"],
-          "templates": ["frac.multiply"]
+          "prereqs": [
+            "tn.g6.t3.fractions.improper-mixed",
+            "tn.g6.t3.fractions.equivalent"
+          ],
+          "templates": [
+            "frac.multiply"
+          ]
         },
         {
           "id": "tn.g6.t3.fractions.divide",
@@ -121,8 +652,12 @@
           "ref": "Ex 1.1 Q6, Q10, Q13; Ex 1.2 Q5",
           "targetLevel": 3,
           "maxLevel": 4,
-          "prereqs": ["tn.g6.t3.fractions.multiply"],
-          "templates": ["frac.divide"]
+          "prereqs": [
+            "tn.g6.t3.fractions.multiply"
+          ],
+          "templates": [
+            "frac.divide"
+          ]
         }
       ]
     },
@@ -138,7 +673,9 @@
           "targetLevel": 3,
           "maxLevel": 4,
           "prereqs": [],
-          "templates": ["int.represent"]
+          "templates": [
+            "int.represent"
+          ]
         },
         {
           "id": "tn.g6.t3.integers.number-line",
@@ -148,8 +685,12 @@
           "ref": "Ex 2.1 Q3, Q4, Q14, Q15; Ex 2.2 Q4, Q11",
           "targetLevel": 3,
           "maxLevel": 4,
-          "prereqs": ["tn.g6.t3.integers.represent"],
-          "templates": ["int.number-line"]
+          "prereqs": [
+            "tn.g6.t3.integers.represent"
+          ],
+          "templates": [
+            "int.number-line"
+          ]
         },
         {
           "id": "tn.g6.t3.integers.opposite",
@@ -159,8 +700,12 @@
           "ref": "Ex 2.1 Q5, Q13, Q16",
           "targetLevel": 3,
           "maxLevel": 3,
-          "prereqs": ["tn.g6.t3.integers.number-line"],
-          "templates": ["int.opposite"]
+          "prereqs": [
+            "tn.g6.t3.integers.number-line"
+          ],
+          "templates": [
+            "int.opposite"
+          ]
         },
         {
           "id": "tn.g6.t3.integers.succ-pred",
@@ -170,8 +715,12 @@
           "ref": "Section 2.3.1",
           "targetLevel": 2,
           "maxLevel": 3,
-          "prereqs": ["tn.g6.t3.integers.number-line"],
-          "templates": ["int.succ-pred"]
+          "prereqs": [
+            "tn.g6.t3.integers.number-line"
+          ],
+          "templates": [
+            "int.succ-pred"
+          ]
         },
         {
           "id": "tn.g6.t3.integers.compare",
@@ -181,8 +730,12 @@
           "ref": "Ex 2.1 Q2, Q9",
           "targetLevel": 3,
           "maxLevel": 4,
-          "prereqs": ["tn.g6.t3.integers.number-line"],
-          "templates": ["int.compare"]
+          "prereqs": [
+            "tn.g6.t3.integers.number-line"
+          ],
+          "templates": [
+            "int.compare"
+          ]
         },
         {
           "id": "tn.g6.t3.integers.order",
@@ -192,8 +745,12 @@
           "ref": "Ex 2.1 Q8, Q10, Q11, Q12",
           "targetLevel": 3,
           "maxLevel": 3,
-          "prereqs": ["tn.g6.t3.integers.compare"],
-          "templates": ["int.order"]
+          "prereqs": [
+            "tn.g6.t3.integers.compare"
+          ],
+          "templates": [
+            "int.order"
+          ]
         }
       ]
     },
@@ -209,7 +766,11 @@
           "targetLevel": 3,
           "maxLevel": 4,
           "prereqs": [],
-          "templates": ["int.number-line", "int.compare", "int.order"]
+          "templates": [
+            "int.number-line",
+            "int.compare",
+            "int.order"
+          ]
         },
         {
           "id": "nios.c.integers.absolute",
@@ -219,8 +780,12 @@
           "ref": "Lesson 2, section 2.5",
           "targetLevel": 2,
           "maxLevel": 3,
-          "prereqs": ["nios.c.integers.number-line"],
-          "templates": ["int.absolute"]
+          "prereqs": [
+            "nios.c.integers.number-line"
+          ],
+          "templates": [
+            "int.absolute"
+          ]
         },
         {
           "id": "nios.c.integers.add-sub",
@@ -230,8 +795,15 @@
           "ref": "Lesson 2, Check your progress 1-4",
           "targetLevel": 3,
           "maxLevel": 4,
-          "prereqs": ["nios.c.integers.number-line", "nios.c.integers.absolute", "base.facts.add", "base.facts.sub"],
-          "templates": ["int.add-sub"]
+          "prereqs": [
+            "nios.c.integers.number-line",
+            "nios.c.integers.absolute",
+            "base.facts.add",
+            "base.facts.sub"
+          ],
+          "templates": [
+            "int.add-sub"
+          ]
         },
         {
           "id": "nios.c.integers.mul-div",
@@ -241,8 +813,14 @@
           "ref": "Lesson 2, Check your progress 5-7",
           "targetLevel": 3,
           "maxLevel": 4,
-          "prereqs": ["nios.c.integers.add-sub", "base.facts.mul", "base.facts.div"],
-          "templates": ["int.mul-div"]
+          "prereqs": [
+            "nios.c.integers.add-sub",
+            "base.facts.mul",
+            "base.facts.div"
+          ],
+          "templates": [
+            "int.mul-div"
+          ]
         },
         {
           "id": "nios.c.integers.grouping",
@@ -252,8 +830,12 @@
           "ref": "Lesson 2, section 2.7",
           "targetLevel": 3,
           "maxLevel": 4,
-          "prereqs": ["nios.c.integers.mul-div"],
-          "templates": ["int.grouping"]
+          "prereqs": [
+            "nios.c.integers.mul-div"
+          ],
+          "templates": [
+            "int.grouping"
+          ]
         }
       ]
     }

@@ -8,6 +8,7 @@ import '../../data/db.dart';
 import '../../domain/curriculum.dart';
 import '../../domain/mastery.dart';
 import '../../domain/path.dart';
+import '../../domain/session.dart';
 import '../../ui/labels.dart';
 import '../../ui/level_bar.dart';
 import '../profile/learner_form.dart';
@@ -26,12 +27,23 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-class _Welcome extends StatelessWidget {
+class _Welcome extends ConsumerStatefulWidget {
   const _Welcome();
+
+  @override
+  ConsumerState<_Welcome> createState() => _WelcomeState();
+}
+
+class _WelcomeState extends ConsumerState<_Welcome> {
+  bool _adding = false;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final learners = ref.watch(learnersProvider).value ?? const [];
+    final cur = ref.watch(curriculumProvider).value;
+    final sync = ref.watch(syncProvider);
+    final showForm = learners.isEmpty || _adding;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 32, 20, 32),
       children: [
@@ -39,10 +51,40 @@ class _Welcome extends StatelessWidget {
         const SizedBox(height: 8),
         Text('Maths practice that knows your syllabus. It shows where you stand on every skill, and what to practise next.',
             style: t.titleMedium),
-        const SizedBox(height: 28),
-        const Card(child: Padding(padding: EdgeInsets.all(20), child: LearnerForm())),
+        if (learners.isNotEmpty) ...[
+          const SizedBox(height: 28),
+          Text('Who is practising?', style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          for (final l in learners)
+            Card(
+              child: ListTile(
+                leading: CircleAvatar(backgroundColor: teal, foregroundColor: Colors.white, child: Text(l.name.characters.first.toUpperCase())),
+                title: Text(l.name, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                subtitle: cur == null ? null : Text(placeLabel(l, cur)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => ref.read(repoProvider).switchLearner(l.id),
+              ),
+            ),
+          const SizedBox(height: 12),
+          if (!_adding)
+            OutlinedButton.icon(
+              onPressed: () => setState(() => _adding = true),
+              icon: const Icon(Icons.person_add_alt),
+              label: const Text('Add a new learner'),
+            ),
+        ],
+        if (showForm) ...[
+          const SizedBox(height: 12),
+          if (learners.isNotEmpty) Text('New learner', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          const Card(child: Padding(padding: EdgeInsets.all(20), child: LearnerForm())),
+        ],
         const SizedBox(height: 16),
-        Text('Everything stays on this device. No account, no ads.', style: t.bodySmall, textAlign: TextAlign.center),
+        Text(
+          sync.on ? 'Progress is shared with the other devices at home. No account, no ads.' : 'Everything stays on this device. No account, no ads.',
+          style: t.bodySmall,
+          textAlign: TextAlign.center,
+        ),
       ],
     );
   }
@@ -63,7 +105,7 @@ class _Today extends ConsumerWidget {
     final engine = ref.watch(pathEngineProvider)!;
     final place = placeOf(learner);
     final taught = cur.skills.values.where((s) => engine.inBoard(s, place) && engine.taught(s, place)).toList();
-    final held = taught.where((s) => (standings[s.id]?.level ?? 0) >= s.targetLevel).length;
+    final held = taught.where((s) => (standings[s.id]?.level ?? 0) >= targetFor(s, place)).length;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
       children: [
@@ -79,8 +121,16 @@ class _Today extends ConsumerWidget {
               ),
             ),
             _StreakBadge(streak),
+            if ((ref.watch(learnersProvider).value ?? const []).length > 1)
+              IconButton(
+                tooltip: 'Switch learner',
+                icon: const Icon(Icons.switch_account),
+                onPressed: () => _pickLearner(context, ref, cur),
+              ),
           ],
         ),
+        const SizedBox(height: 20),
+        _WorkoutCard(learner),
         const SizedBox(height: 20),
         if (recs.isEmpty)
           Card(
@@ -89,15 +139,15 @@ class _Today extends ConsumerWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('All caught up', style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 6),
-                const Text('Every skill taught so far is at its target. Play the number facts game, or look ahead on the map.'),
+                const Text('Every skill taught so far is at its top level. Play the number facts game, or look ahead on the map.'),
               ]),
             ),
           )
         else ...[
-          _NextCard(rec: recs.first, standing: standings[recs.first.skill.id] ?? Standing.empty(recs.first.skill.id), cur: cur),
-          for (final r in recs.skip(1)) ...[
+          Text('Or practise one skill', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          for (final r in recs) ...[
             const SizedBox(height: 10),
-            _SmallRec(rec: r, standing: standings[r.skill.id] ?? Standing.empty(r.skill.id), cur: cur),
+            _SmallRec(rec: r, standing: standings[r.skill.id] ?? Standing.empty(r.skill.id), cur: cur, target: targetFor(r.skill, place)),
           ],
         ],
         const SizedBox(height: 16),
@@ -156,69 +206,18 @@ class _Today extends ConsumerWidget {
 String _kindTitle(RecKind k) => switch (k) {
       RecKind.gap => 'Next for you',
       RecKind.review => 'Time to review',
+      RecKind.stretch => 'Go further',
       RecKind.ahead => 'Get ahead',
     };
 
 String playRoute(Skill s, RecKind kind) => '/play/${kind == RecKind.review ? 'review' : 'practice'}?skills=${s.id}';
 
-class _NextCard extends StatelessWidget {
-  const _NextCard({required this.rec, required this.standing, required this.cur});
-  final Recommendation rec;
-  final Standing standing;
-  final Curriculum cur;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final s = rec.skill;
-    return Card(
-      color: teal,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(_kindTitle(rec.kind).toUpperCase(), style: t.labelMedium?.copyWith(color: Colors.white70, letterSpacing: 1.2)),
-            const SizedBox(height: 8),
-            Text(s.title, style: t.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 4),
-            Text(chapterLabel(s.chapter, cur), style: t.bodyMedium?.copyWith(color: Colors.white70)),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
-              child: LevelBar(level: standing.level, target: s.targetLevel, maxLevel: s.maxLevel),
-            ),
-            const SizedBox(height: 10),
-            Text(rec.reason, style: t.bodyMedium?.copyWith(color: Colors.white)),
-            const SizedBox(height: 16),
-            Row(children: [
-              Expanded(
-                child: FilledButton(
-                  style: FilledButton.styleFrom(backgroundColor: saffron, foregroundColor: Colors.white),
-                  onPressed: () => context.push(playRoute(s, rec.kind)),
-                  child: Text(rec.kind == RecKind.review ? 'Review (8 questions)' : 'Practise (10 questions)'),
-                ),
-              ),
-              const SizedBox(width: 10),
-              IconButton.filledTonal(
-                tooltip: 'About this skill',
-                onPressed: () => context.push('/skill/${s.id}'),
-                icon: const Icon(Icons.info_outline),
-              ),
-            ]),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _SmallRec extends StatelessWidget {
-  const _SmallRec({required this.rec, required this.standing, required this.cur});
+  const _SmallRec({required this.rec, required this.standing, required this.cur, required this.target});
   final Recommendation rec;
   final Standing standing;
   final Curriculum cur;
+  final int target;
 
   @override
   Widget build(BuildContext context) {
@@ -234,8 +233,9 @@ class _SmallRec extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(_kindTitle(rec.kind), style: t.labelSmall?.copyWith(color: teal, fontWeight: FontWeight.w700)),
                 Text(rec.skill.title, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                Text(rec.reason, style: t.bodySmall?.copyWith(color: Colors.black54)),
                 const SizedBox(height: 8),
-                LevelBar(level: standing.level, target: rec.skill.targetLevel, maxLevel: rec.skill.maxLevel, height: 8),
+                LevelBar(level: standing.level, target: target, maxLevel: rec.skill.maxLevel, height: 8),
               ]),
             ),
             const SizedBox(width: 12),
@@ -266,4 +266,78 @@ class _StreakBadge extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Today's workout: 10 minutes, planned from where the learner stands, and
+/// the minutes done today against the daily goal.
+class _WorkoutCard extends ConsumerWidget {
+  const _WorkoutCard(this.learner);
+  final LearnerRow learner;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = Theme.of(context).textTheme;
+    final parts = ref.watch(workoutPlanProvider);
+    final done = ref.watch(workoutMinutesTodayProvider).value ?? 0;
+    final goal = dailyGoal(learner);
+    final practice = [for (final p in parts) if (p.kind == PartKind.main) for (final s in p.skills) s.title];
+    return Card(
+      color: teal,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Expanded(child: Text("TODAY'S WORKOUT", style: t.labelMedium?.copyWith(color: Colors.white70, letterSpacing: 1.2))),
+            Text('$done of $goal min', style: t.labelLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
+          ]),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(value: (done / goal).clamp(0, 1).toDouble(), minHeight: 8, backgroundColor: Colors.white24, color: saffron),
+          ),
+          const SizedBox(height: 14),
+          Text(done >= goal ? 'Goal done for today. Well done!' : '10 minutes',
+              style: t.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
+          if (parts.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text([for (final p in parts) p.title].join(' · '), style: t.bodyMedium?.copyWith(color: Colors.white70)),
+            if (practice.isNotEmpty) Text('Practice: ${practice.join(', ')}', style: t.bodyMedium?.copyWith(color: Colors.white)),
+          ] else
+            Text('Nothing to practise yet for your term. Try the number facts game.', style: t.bodyMedium?.copyWith(color: Colors.white)),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(backgroundColor: saffron, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 14)),
+              onPressed: parts.isEmpty ? null : () => context.push('/play/workout'),
+              icon: const Icon(Icons.play_arrow),
+              label: Text(done > 0 ? 'Next 10 minutes' : 'Start workout'),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+void _pickLearner(BuildContext context, WidgetRef ref, Curriculum cur) {
+  final learners = ref.read(learnersProvider).value ?? const [];
+  showModalBottomSheet<void>(
+    context: context,
+    builder: (c) => SafeArea(
+      child: ListView(shrinkWrap: true, padding: const EdgeInsets.symmetric(vertical: 12), children: [
+        const ListTile(title: Text('Who is practising?', style: TextStyle(fontWeight: FontWeight.w800))),
+        for (final l in learners)
+          ListTile(
+            leading: const Icon(Icons.person_outline),
+            title: Text(l.name),
+            subtitle: Text(placeLabel(l, cur)),
+            onTap: () {
+              ref.read(repoProvider).switchLearner(l.id);
+              Navigator.of(c).pop();
+            },
+          ),
+      ]),
+    ),
+  );
 }

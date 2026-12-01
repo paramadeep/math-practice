@@ -39,10 +39,11 @@ Fraction? evalPrompt(String prompt) {
       i = end + 1;
     } else if (RegExp(r'\d').hasMatch(ch)) {
       var j = i;
-      while (j < src.length && RegExp(r'\d').hasMatch(src[j])) {
+      bool digitAt(int k) => k < src.length && RegExp(r'\d').hasMatch(src[k]);
+      while (digitAt(j) || (j < src.length && src[j] == ',' && digitAt(j + 1))) {
         j++;
       }
-      tokens.add(Fraction(int.parse(src.substring(i, j))));
+      tokens.add(Fraction(int.parse(src.substring(i, j).replaceAll(',', ''))));
       i = j;
     } else {
       tokens.add(ch == '-' ? minus : ch);
@@ -145,5 +146,7 @@ void main() {
     expect(evalPrompt('30 − [12 − (3 + 4)] = ?'), Fraction(25));
     expect(evalPrompt('|−12| + |5| = ?'), Fraction(17));
     expect(evalPrompt('{2 1/3} × 3 = ?'), Fraction(7));
+    expect(evalPrompt('4,768 + 2,457 = ?'), Fraction(7225));
+    expect(evalPrompt('1,23,456 − 3,456 = ?'), Fraction(120000));
   });
 }

@@ -68,6 +68,10 @@ class Curriculum {
           maxLevel: s['maxLevel'] as int,
           prereqs: ((s['prereqs'] as List?) ?? const []).cast<String>(),
           templates: (s['templates'] as List).cast<String>(),
+          targets: [
+            for (final t in ((s['targets'] as List?) ?? const []).cast<Map<String, dynamic>>())
+              GradeTarget(grade: t['grade'] as int, term: t['term'] as int? ?? 0, level: t['level'] as int),
+          ],
         );
         if (skills.containsKey(skill.id)) throw FormatException('duplicate skill id ${skill.id}');
         skills[skill.id] = skill;
@@ -89,7 +93,8 @@ class Curriculum {
 
   final List<Board> boards;
 
-  /// Number facts: belongs to every board, always "taught".
+  /// Number facts: belongs to every board. Each skill says from which grade
+  /// it is taught ([Skill.targets]).
   final Chapter foundations;
   final Map<String, Chapter> chapters;
   final Map<String, Skill> skills;
@@ -135,6 +140,16 @@ class Curriculum {
       for (final p in s.prereqs) {
         if (p == s.id) problems.add('${s.id}: lists itself as a prerequisite');
         if (!skills.containsKey(p)) problems.add('${s.id}: unknown prerequisite $p');
+      }
+      if (s.targets.isNotEmpty) {
+        if (!s.isFoundation) problems.add('${s.id}: targets by grade are only for number facts (a chapter skill is taught with its chapter)');
+        for (var i = 0; i < s.targets.length; i++) {
+          final t = s.targets[i];
+          if (t.level < 1 || t.level > s.maxLevel) problems.add('${s.id}: target level ${t.level} not in 1..${s.maxLevel}');
+          if (t.term < 0 || t.term > 3) problems.add('${s.id}: target term ${t.term} not in 0..3');
+          if (i > 0 && !s.targets[i - 1].isBefore(t)) problems.add('${s.id}: targets must be in school order');
+        }
+        if (s.targets.last.level != s.targetLevel) problems.add('${s.id}: last target by grade must equal targetLevel');
       }
     }
     // Cycle check (depth-first, colours).
@@ -211,6 +226,7 @@ class Skill {
     required this.maxLevel,
     required this.prereqs,
     required this.templates,
+    this.targets = const [],
   });
 
   /// Stable forever: attempts point to it.
@@ -233,5 +249,36 @@ class Skill {
   final List<String> prereqs;
   final List<String> templates;
 
+  /// Number facts only: the target as school goes on, in school order, e.g.
+  /// addition facts L1 from Grade 1 Term II, L2 from Grade 2 Term II.
+  /// Grades are class numbers, so they work for NIOS too (Level A = 3).
+  /// Empty: the skill is taught with its chapter, and [targetLevel] applies.
+  final List<GradeTarget> targets;
+
   bool get isFoundation => chapter.board == '*';
+
+  /// The level a learner in [grade] and [term] should hold now; null when
+  /// it is not taught yet. Term 0 (a full-year book) counts the whole year.
+  int? targetAt(int grade, int term) {
+    if (targets.isEmpty) return targetLevel;
+    int? level;
+    for (final t in targets) {
+      if (t.reachedBy(grade, term)) level = t.level;
+    }
+    return level;
+  }
+}
+
+/// "From Grade [grade] Term [term], hold level [level]". Term 0 = the start
+/// of the school year.
+class GradeTarget {
+  const GradeTarget({required this.grade, required this.term, required this.level});
+  final int grade;
+  final int term;
+  final int level;
+
+  /// True once a learner in [grade] and [term] has been taught this.
+  bool reachedBy(int grade, int term) => grade > this.grade || (grade == this.grade && (term == 0 || term >= this.term));
+
+  bool isBefore(GradeTarget o) => grade < o.grade || (grade == o.grade && term < o.term);
 }

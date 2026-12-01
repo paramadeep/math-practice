@@ -85,7 +85,19 @@ int lcm(int a, int b) => (a ~/ gcd(a, b)) * b;
 const minus = '−';
 
 /// Shows an integer with a real minus sign: -7 -> "−7".
-String showInt(int n) => n < 0 ? '$minus${-n}' : '$n';
+String showInt(int n) => n < 0 ? '$minus${groupDigits(-n)}' : groupDigits(n);
+
+/// 4732 -> "4,732"; 123456 -> "1,23,456" (Indian grouping, as in the textbooks).
+String groupDigits(int n) {
+  final s = '$n';
+  if (s.length <= 3) return s;
+  final head = s.substring(0, s.length - 3);
+  final groups = <String>[];
+  for (var end = head.length; end > 0; end -= 2) {
+    groups.insert(0, head.substring(end - 2 < 0 ? 0 : end - 2, end));
+  }
+  return '${groups.join(',')},${s.substring(s.length - 3)}';
+}
 
 /// Shows an integer that follows an operator, bracketed when negative:
 /// "5 + (−3)".

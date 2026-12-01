@@ -18,6 +18,9 @@ English only. Boards: Samacheer Kalvi (`tn`) and NIOS (`nios`). Read docs/DESIGN
 - Scratch files, logs and screenshots go in `.git-ignore/` (git-ignored).
 
 ## Commands
-- `flutter test` / `flutter analyze` / `flutter build web --release`
-- After editing `lib/data/db.dart`: `/Users/deepakparamasivam/work/apps/flutter/bin/dart run build_runner build`
-  (the `dart` on PATH is Homebrew's and cannot resolve flutter_test).
+- `make` lists them: `make test`, `make analyze`, `make build`, `make deploy` (build + restart the portal),
+  `make status`, `make gen`, `make kal`, `make site` (project page data, docs/data.js).
+- The home portal (`tool/serve_web.py`) is live: the family uses it. Never run tests or browser checks
+  against it or its store; use a second one: `/usr/bin/python3 tool/serve_web.py --port 8799 --data .git-ignore/test-home.sqlite`.
+- After editing `lib/data/db.dart`: `make gen` (it uses Flutter's dart; the Homebrew `dart` on PATH cannot
+  resolve flutter_test).

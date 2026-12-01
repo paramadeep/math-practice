@@ -761,3 +761,70 @@ class DivideFractions extends Template {
     }
   }
 }
+
+/// A fraction of a number: Samacheer Grade 4 Terms II-III ("Fraction": half,
+/// quarter, three-fourths; the fractional part of a collection) and
+/// Grade 5. Whole-number answers only.
+class FractionOf extends Template {
+  const FractionOf();
+  @override
+  String get id => 'frac.of-amount';
+  @override
+  String get title => 'Fraction of a number';
+  @override
+  int get minLevel => 1;
+  @override
+  int get maxLevel => 4;
+  @override
+  Map<int, String> get levelMeaning => const {
+        1: 'Half or a quarter of a number',
+        2: 'One part of a group, like 1/3 of 24',
+        3: 'Several parts, like 3/4 of 20',
+        4: 'Word problems',
+      };
+
+  Question _q(Rng rng, int level, String skillId, bool mcq, String prompt, int ans, List<ErrorAnswer> errors, String why, int ms) =>
+      numberQuestion(
+        templateId: id,
+        skillId: skillId,
+        level: level,
+        prompt: prompt,
+        answer: Fraction(ans),
+        errors: errors,
+        explanation: why,
+        expectedMs: ms,
+        mcq: mcq,
+        rng: rng,
+        form: NumberForm.any,
+      );
+
+  @override
+  Question generate(Rng rng, int level, {required String skillId, bool mcq = false}) {
+    if (level == 1) {
+      final half = rng.nextBool();
+      final k = half ? 2 : 4;
+      final n = k * rng.range(2, 12);
+      final ans = n ~/ k;
+      return _q(rng, level, skillId, mcq, 'What is ${half ? 'half' : 'a quarter'} of $n?', ans, [
+        ErrorAnswer('wrong-fraction', Fraction(half ? n ~/ 4 : n ~/ 2)),
+        ErrorAnswer('multiplied', Fraction(n * k)),
+      ], '${half ? 'Half' : 'A quarter'} means $k equal parts: $n ÷ $k = $ans.', 6000);
+    }
+    final k = rng.range(level == 2 ? 2 : 3, 10);
+    final m = rng.range(2, 10);
+    final n = k * m;
+    final a = level == 2 ? 1 : rng.range(2, k - 1);
+    final ans = a * m;
+    final part = fractionMarkup(a, k);
+    final errors = [
+      if (a > 1) ErrorAnswer('unit-part-only', Fraction(m)),
+      ErrorAnswer('multiplied', Fraction(a == 1 ? n * k : n * a)),
+      ErrorAnswer('remaining', Fraction(n - ans)),
+      if (a > 1 && n % a == 0) ErrorAnswer('used-numerator', Fraction(n ~/ a)),
+    ];
+    final why = '$n ÷ $k = $m in each part${a > 1 ? '; $a parts make $a × $m = $ans' : ''}.';
+    if (level < 4) return _q(rng, level, skillId, mcq, 'What is $part of $n?', ans, errors, why, level == 2 ? 10000 : 15000);
+    final (things, how) = rng.pick(const [('mangoes', 'are ripe'), ('students', 'walk to school'), ('pages', 'have pictures'), ('marbles', 'are blue')]);
+    return _q(rng, level, skillId, mcq, 'There are $n $things. $part of them $how. How many $things $how?', ans, errors, why, 30000);
+  }
+}

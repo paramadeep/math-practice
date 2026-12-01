@@ -67,7 +67,7 @@ what they gained last month is still there today.
 
 | Persona | What they need | What MathMe gives them |
 |---|---|---|
-| **Student (Gr 6–12)** | "Where am I? What do I do next? Don't waste my time." | A map, a next action, a 60-second drill, a streak they want to keep |
+| **Student (Gr 1–12)** | "Where am I? What do I do next? Don't waste my time." | A map, a next action, a 60-second drill, a streak they want to keep |
 | **Parent** | "Is my child actually improving? Where should I help?" | A one-screen progress report, per-skill standing, printable |
 | **Teacher** | "Where is my class weak? What should I reteach?" | Class view (Stage 2), per-skill heat map, error profiles, worksheet generation tuned to the gap |
 | **Homeschool / tutor** | "A full syllabus practice plan, one student at a time." | Curriculum-driven path, adaptive difficulty, full attempt history |

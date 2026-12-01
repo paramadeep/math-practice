@@ -22,6 +22,7 @@ class _LearnerFormState extends ConsumerState<LearnerForm> {
   late String _board = widget.existing?.board ?? 'tn';
   late int _grade = widget.existing?.grade ?? 6;
   late int _term = widget.existing?.term ?? currentTnTerm(DateTime.now());
+  late int _minutes = widget.existing?.dailyMinutes ?? 60;
   bool _saving = false;
 
   @override
@@ -40,7 +41,7 @@ class _LearnerFormState extends ConsumerState<LearnerForm> {
     setState(() {
       _board = id;
       final grades = c.board(id).grades.map((g) => g.grade).toList();
-      if (!grades.contains(_grade)) _grade = grades.first;
+      if (!grades.contains(_grade)) _grade = grades.reduce((a, b) => (a - _grade).abs() <= (b - _grade).abs() ? a : b);
       _fixTerm(c);
     });
   }
@@ -63,6 +64,7 @@ class _LearnerFormState extends ConsumerState<LearnerForm> {
           board: _board,
           grade: _grade,
           term: _term,
+          dailyMinutes: _minutes,
         );
     if (mounted) setState(() => _saving = false);
     widget.onDone?.call();
@@ -125,6 +127,16 @@ class _LearnerFormState extends ConsumerState<LearnerForm> {
                 onSelectionChanged: (s) => setState(() => _term = s.first),
               ),
             ],
+            const SizedBox(height: 20),
+            Text('Practice each day', style: label),
+            const SizedBox(height: 8),
+            SegmentedButton<int>(
+              segments: [for (final m in const [20, 30, 45, 60]) ButtonSegment(value: m, label: Text('$m min'))],
+              selected: {_minutes},
+              onSelectionChanged: (s) => setState(() => _minutes = s.first),
+            ),
+            const SizedBox(height: 4),
+            Text('In 10-minute workouts.', style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 24),
             FilledButton(onPressed: _saving ? null : () => _save(c), child: Text(widget.submitLabel)),
           ],

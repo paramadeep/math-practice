@@ -8,6 +8,7 @@ import '../../app/theme.dart';
 import '../../domain/curriculum.dart';
 import '../../domain/mastery.dart';
 import '../../domain/path.dart';
+import '../../ui/labels.dart';
 import '../../ui/level_bar.dart';
 
 /// The syllabus as a map: every grade, term and chapter of the learner's
@@ -34,7 +35,7 @@ class MapScreen extends ConsumerWidget {
         const SizedBox(height: 12),
         const _Legend(),
         const SizedBox(height: 16),
-        _ChapterCard(chapter: cur.foundations, standings: standings, cur: cur, expanded: true, note: 'For every grade'),
+        _ChapterCard(chapter: cur.foundations, standings: standings, engine: engine, place: place, expanded: true),
         // The learner's own grade first, then the others.
         for (final g in [...board.grades.where((g) => g.grade == learner.grade), ...board.grades.where((g) => g.grade != learner.grade)]) ...[
           const SizedBox(height: 18),
@@ -56,7 +57,8 @@ class MapScreen extends ConsumerWidget {
               _ChapterCard(
                 chapter: c,
                 standings: standings,
-                cur: cur,
+                engine: engine,
+                place: place,
                 expanded: g.grade == learner.grade,
                 note: _when(engine, c, place),
               ),
@@ -128,10 +130,11 @@ class _Tag extends StatelessWidget {
 }
 
 class _ChapterCard extends StatelessWidget {
-  const _ChapterCard({required this.chapter, required this.standings, required this.cur, required this.expanded, this.note});
+  const _ChapterCard({required this.chapter, required this.standings, required this.engine, required this.place, required this.expanded, this.note});
   final Chapter chapter;
   final Map<String, Standing> standings;
-  final Curriculum cur;
+  final PathEngine engine;
+  final LearnerPlace place;
   final bool expanded;
   final String? note;
 
@@ -139,7 +142,10 @@ class _ChapterCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final skills = chapter.skills;
-    final held = skills.where((s) => (standings[s.id]?.level ?? 0) >= s.targetLevel).length;
+    // Number facts not taught yet at this grade are shown, but not counted.
+    final counted = chapter.board == '*' ? skills.where((s) => engine.taught(s, place)).toList() : skills;
+    final later = skills.length - counted.length;
+    final held = counted.where((s) => (standings[s.id]?.level ?? 0) >= targetFor(s, place)).length;
     final title = chapter.board == '*' ? chapter.title : '${chapter.number}. ${chapter.title}';
     if (skills.isEmpty) {
       return Card(
@@ -173,19 +179,29 @@ class _ChapterCard extends StatelessWidget {
                 ),
               ),
             const SizedBox(width: 8),
-            Text('$held of ${skills.length} at target', style: t.bodySmall),
+            Flexible(child: Text('$held of ${counted.length} at target${later > 0 ? ' · $later not taught yet' : ''}', style: t.bodySmall)),
           ]),
         ),
-        children: [for (final s in skills) _SkillRow(skill: s, standing: standings[s.id] ?? Standing.empty(s.id))],
+        children: [
+          for (final s in skills)
+            _SkillRow(
+              skill: s,
+              standing: standings[s.id] ?? Standing.empty(s.id),
+              target: targetFor(s, place),
+              startsLater: s.isFoundation && !engine.taught(s, place) ? 'From ${startLabel(s.targets.first, place.board)}' : null,
+            ),
+        ],
       ),
     );
   }
 }
 
 class _SkillRow extends StatelessWidget {
-  const _SkillRow({required this.skill, required this.standing});
+  const _SkillRow({required this.skill, required this.standing, required this.target, this.startsLater});
   final Skill skill;
   final Standing standing;
+  final int target;
+  final String? startsLater;
 
   @override
   Widget build(BuildContext context) {
@@ -194,7 +210,9 @@ class _SkillRow extends StatelessWidget {
       title: Text(skill.title),
       subtitle: Padding(
         padding: const EdgeInsets.only(top: 6),
-        child: LevelBar(level: standing.level, target: skill.targetLevel, maxLevel: skill.maxLevel, height: 8, faded: standing.faded),
+        child: startsLater != null && !standing.started
+            ? Text(startsLater!, style: const TextStyle(color: Colors.black54))
+            : LevelBar(level: standing.level, target: target, maxLevel: skill.maxLevel, height: 8, faded: standing.faded),
       ),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         if (standing.faded) const Tooltip(message: 'Was higher before: needs review', child: Icon(Icons.history, size: 18, color: saffron)),

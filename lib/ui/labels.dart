@@ -19,5 +19,9 @@ String placeLabel(LearnerRow l, Curriculum cur) {
   return '${b.name} · $g${l.term == 0 ? '' : ' · Term ${romanTerm[l.term]}'}';
 }
 
+/// When number facts start: "Grade 3 Term II", or "Class 3 level" for NIOS.
+String startLabel(GradeTarget t, String board) =>
+    board == 'nios' ? 'Class ${t.grade} level' : 'Grade ${t.grade}${t.term > 0 ? ' Term ${romanTerm[t.term]}' : ''}';
+
 /// Tamil Nadu school terms: I = June-Sept, II = Oct-Dec, III = Jan-May.
 int currentTnTerm(DateTime now) => now.month >= 6 && now.month <= 9 ? 1 : (now.month >= 10 ? 2 : 3);

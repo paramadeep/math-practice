@@ -4,16 +4,17 @@
 //   dart run tool/import_kal_index.dart [path/to/kal-imbamaai]
 //
 // Source: <kal>/corpus/index/<grade>/maths/<medium>.json (one per book).
-//   em, em-termN  -> Samacheer Kalvi (board "tn"), grades 6-10
-//   obc-em        -> NIOS Open Basic Education; grade 8 = Level C
+//   em, em-termN  -> Samacheer Kalvi (board "tn"), grades 1-10
+//   obc-em        -> NIOS Open Basic Education: grade 3 = Level A,
+//                    5 = Level B, 8 = Level C (a missing book is skipped)
 // Only chapter lists are imported. Skills live in skills.json, keyed by
 // chapter id, so re-importing never touches them. Chapter ids come from
 // our own slug of the title, so they stay stable when kal re-slugs.
 import 'dart:convert';
 import 'dart:io';
 
-const tnGrades = [6, 7, 8, 9, 10];
-const niosLevels = {8: 'C'}; // Level B (grade 5) is below our grade range.
+const tnGrades = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const niosLevels = {3: 'A', 5: 'B', 8: 'C'};
 
 void main(List<String> args) {
   final kal = args.isNotEmpty ? args.first : '../kal-imbamaai';

@@ -44,6 +44,53 @@ void main() {
     expect(mul.kind, RecKind.review);
   });
 
+  group('young learners: number facts start when school teaches them', () {
+    Map<String, Recommendation> recsFor(LearnerPlace p) => {for (final r in path.recommend(p, {}, now, limit: 100)) r.skill.id: r};
+
+    test('Grade 1 Term I: addition is coming up, tables are not shown', () {
+      final recs = recsFor(const LearnerPlace(board: 'tn', grade: 1, term: 1));
+      expect(recs['base.facts.add']!.kind, RecKind.ahead);
+      expect(recs['base.facts.add']!.reason, contains('Term II'));
+      expect(recs.keys, isNot(contains('base.facts.mul')));
+      expect(recs.keys, isNot(contains('base.facts.div')));
+    });
+
+    test('Grade 1 Term II: addition is a gap with target L1', () {
+      const p = LearnerPlace(board: 'tn', grade: 1, term: 2);
+      final recs = recsFor(p);
+      expect(recs['base.facts.add']!.kind, RecKind.gap);
+      expect(recs['base.facts.add']!.reason, startsWith('Target L1'));
+      expect(targetFor(c.skills['base.facts.add']!, p), 1);
+      expect(recs['base.facts.sub']!.kind, RecKind.ahead);
+    });
+
+    test('Grade 3 Term II: tables are a gap, division is coming up', () {
+      final recs = recsFor(const LearnerPlace(board: 'tn', grade: 3, term: 2));
+      expect(recs['base.facts.mul']!.kind, RecKind.gap);
+      expect(recs['base.facts.add']!.reason, startsWith('Target L2'));
+      expect(recs['base.facts.div']!.kind, RecKind.ahead);
+    });
+
+    test('NIOS Level B: all facts are taught; only NIOS chapters appear', () {
+      final recs = recsFor(const LearnerPlace(board: 'nios', grade: 5, term: 0));
+      for (final op in ['add', 'sub', 'mul', 'div']) {
+        expect(recs['base.facts.$op']!.kind, RecKind.gap);
+        expect(recs['base.facts.$op']!.reason, startsWith('Target L2'));
+      }
+      expect(recs.keys.where((id) => id.startsWith('tn.')), isEmpty);
+    });
+  });
+
+  test('skills from earlier grades start at their target, as a quick check', () {
+    const g4t2 = LearnerPlace(board: 'tn', grade: 4, term: 2);
+    final g3add = c.skills['tn.g3.t1.numbers.add']!;
+    final g4mul = c.skills['tn.g4.t2.numbers.multiply']!;
+    expect(path.startLevel(g3add, Standing.empty(g3add.id), g4t2), 3);
+    expect(path.startLevel(g4mul, Standing.empty(g4mul.id), g4t2), 1); // this term: from the start
+    expect(path.startLevel(c.skills['base.facts.mul']!, Standing.empty('base.facts.mul'), g4t2), 2);
+    expect(path.startLevel(g3add, Standing.empty(g3add.id)), 1); // no place: from the start
+  });
+
   test('prerequisite gaps are reported, not locked', () {
     expect(path.prerequisiteGaps(c.skills['tn.g6.t3.fractions.divide']!, {}).map((s) => s.id), ['tn.g6.t3.fractions.multiply']);
   });

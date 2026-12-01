@@ -1,0 +1,1080 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MathMe: a ten-minute maths workout that grows with the child</title>
+<meta name="description" content="How MathMe works: daily ten-minute maths workouts for Samacheer Kalvi and NIOS students, the syllabus they cover, and how the app is built.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E6E6B'/%3E%3Crect x='7' y='17' width='8' height='8' rx='2' fill='%23fff'/%3E%3Crect x='17' y='7' width='8' height='8' rx='2' fill='%23E8930C'/%3E%3Crect x='17' y='17' width='8' height='8' rx='2' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300..800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1D2B2A; --muted: #586866; --line: #DCE5E3;
+  --teal: #0E6E6B; --teal-d: #0A4E4A; --saffron: #E8930C; --saffron-d: #8A5300;
+  --sheet: #F5F9F8; --grid: rgba(14, 110, 107, .07);
+  --right: #2E9E5B; --slow: #E5B92E; --wrong: #D9534F;
+  --l0: #E3E0D8; --l1: #B8E0D5; --l2: #7CC5B5; --l3: #3FA191; --l4: #13786F; --l5: #0A4E4A;
+  --p-warmup: #DDF0EB; --p-main: #C7E6DF; --p-review: #E6EEEC; --p-challenge: #FBE3BD;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body { margin: 0; font-family: Lexend, system-ui, sans-serif; font-weight: 340; font-size: 17px; line-height: 1.55; color: var(--ink); background: #fff; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+:focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
+a { color: var(--teal); }
+button { font: inherit; color: inherit; }
+.wrap { max-width: 1140px; margin: 0 auto; padding: 0 28px; }
+
+/* Header */
+.top { position: sticky; top: 0; z-index: 20; background: rgba(255, 255, 255, .93); backdrop-filter: blur(8px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+.top.scrolled { border-bottom-color: var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 24px; height: 62px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.18rem; letter-spacing: -.01em; color: var(--ink); text-decoration: none; }
+.brand svg { width: 28px; height: 28px; }
+.links { margin-left: auto; display: flex; gap: 22px; }
+.links a { color: var(--ink); text-decoration: none; font-size: .95rem; font-weight: 420; }
+.links a:hover { color: var(--teal); }
+.links a { white-space: nowrap; }
+@media (max-width: 680px) { .links .opt { display: none; } }
+@media (max-width: 560px) { .wrap { padding: 0 18px; } .brand .word { display: none; } .links { gap: 16px; } .links a { font-size: .88rem; } .sheet { padding: 14px; } }
+
+/* Type */
+h1 { font-size: clamp(2.3rem, 5.6vw, 4.3rem); line-height: 1.03; letter-spacing: -.03em; font-weight: 700; margin: 0 0 18px; max-width: 15ch; }
+h2 { font-size: clamp(1.9rem, 3.6vw, 2.8rem); line-height: 1.08; letter-spacing: -.025em; font-weight: 700; margin: 0 0 8px; }
+h3 { font-size: 1.32rem; line-height: 1.25; letter-spacing: -.01em; font-weight: 640; margin: 0 0 4px; }
+h4 { font-size: 1rem; font-weight: 640; margin: 0 0 4px; }
+.lede { font-size: 1.22rem; color: var(--muted); max-width: 44ch; margin: 0 0 30px; }
+.cap { color: var(--muted); margin: 0 0 18px; max-width: 64ch; }
+.small { font-size: .86rem; color: var(--muted); }
+
+/* Hero */
+.hero { padding: 54px 0 30px; }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 52px; align-items: start; }
+@media (max-width: 920px) { .hero .wrap { grid-template-columns: minmax(0, 1fr); } .phonebox { justify-self: center; } }
+
+/* Graph-paper sheet behind every figure */
+.sheet { background-color: var(--sheet); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 22px 22px; border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+
+/* Workout figure */
+.wo svg { width: 100%; height: auto; display: block; overflow: visible; }
+.wo .bar-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.wo text { font-family: Lexend, system-ui, sans-serif; }
+.pbg-warmup { fill: var(--p-warmup); } .pbg-main { fill: var(--p-main); } .pbg-review { fill: var(--p-review); } .pbg-challenge { fill: var(--p-challenge); }
+.plabel { font-size: 15px; font-weight: 600; fill: var(--ink); }
+.pdur { font-size: 13px; fill: var(--muted); }
+.lvl { font-size: 12px; font-weight: 500; fill: var(--muted); }
+.gridln { stroke: rgba(29, 43, 42, .14); stroke-dasharray: 3 5; }
+.series { fill: none; stroke: var(--teal-d); stroke-width: 2; stroke-opacity: .35; }
+.dot-right { fill: var(--right); } .dot-slow { fill: var(--slow); } .dot-wrong { fill: var(--wrong); }
+.playhead { stroke: var(--ink); stroke-width: 1.5; }
+.tagA { font-size: 12px; font-weight: 600; fill: var(--teal-d); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .86rem; color: var(--muted); margin-top: 10px; align-items: center; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.parts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.part { border-left: 5px solid; padding: 2px 0 2px 10px; font-size: .88rem; line-height: 1.35; color: var(--muted); transition: color .2s; }
+.part b { display: block; color: var(--ink); font-weight: 600; }
+.part.on { color: var(--ink); }
+.part.warmup { border-color: var(--p-warmup); } .part.main { border-color: var(--p-main); } .part.review { border-color: var(--p-review); } .part.challenge { border-color: var(--p-challenge); }
+.part.on.warmup, .part.on.main, .part.on.review { border-color: var(--teal); } .part.on.challenge { border-color: var(--saffron); }
+@media (max-width: 640px) { .parts { grid-template-columns: 1fr 1fr; } }
+
+.scrollx { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.swipe { display: none; }
+@media (max-width: 700px) { .scrollx > svg { min-width: 680px; } .swipe { display: block; margin: 6px 0 0; } }
+
+/* Buttons */
+.pill { font-size: .9rem; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; cursor: pointer; line-height: 1.2; }
+.pill:hover { border-color: var(--teal); }
+.pill[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+.btn { font-size: .95rem; font-weight: 520; padding: 9px 18px; border-radius: 999px; border: 0; background: var(--saffron); color: #fff; cursor: pointer; }
+.btn:hover { background: #D4840A; }
+.btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+.btn.ghost:hover { border-color: var(--teal); }
+
+/* Phone */
+.phone { width: 250px; aspect-ratio: 480 / 1040; border-radius: 40px; padding: 9px; background: var(--ink); box-shadow: 0 34px 60px -34px rgba(10, 78, 74, .55); }
+.screen { position: relative; width: 100%; height: 100%; border-radius: 31px; overflow: hidden; background: #FBF8F3; }
+.screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s; }
+.screen img.on { opacity: 1; }
+.shots { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 14px; max-width: 270px; }
+
+/* Sections */
+.band { padding: 100px 0 10px; }
+.band-head { max-width: 760px; }
+.band-head p { font-size: 1.15rem; color: var(--muted); margin: 0; }
+.fig { margin-top: 60px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
+@media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+
+/* Math */
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .8em; line-height: 1.12; margin: 0 .14em; }
+.frac > span:first-child { border-bottom: .085em solid currentColor; padding: 0 .22em .05em; }
+.frac > span:last-child { padding-top: .05em; }
+.whole { margin-right: .1em; }
+
+/* Try it */
+.try { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 22px; }
+@media (max-width: 880px) { .try { grid-template-columns: minmax(0, 1fr); } }
+.qcard { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; min-height: 410px; }
+.qtop { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; }
+select { font: inherit; font-size: .95rem; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); max-width: 100%; }
+.lvtag { font-size: .8rem; font-weight: 600; padding: 4px 9px; border-radius: 6px; background: var(--l1); color: var(--teal-d); }
+.fast { font-size: .8rem; color: var(--muted); }
+.prompt { font-size: clamp(1.25rem, 2.5vw, 1.7rem); font-weight: 480; line-height: 1.45; margin: 4px 0 22px; min-height: 2.9em; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choice { font-size: 1.2rem; font-weight: 500; padding: 12px; min-height: 60px; border-radius: 12px; border: 1.5px solid #E1DACB; background: #fff; cursor: pointer; }
+.choice:hover:not(:disabled) { border-color: var(--teal); }
+.choice:disabled { cursor: default; }
+.choice.is-right { background: #E2F3E9; border-color: var(--right); }
+.choice.is-wrong { background: #FBE4E3; border-color: var(--wrong); }
+.fb { margin-top: 16px; min-height: 3.4em; font-size: .97rem; }
+.fb .tip { display: block; border-left: 4px solid var(--wrong); padding: 4px 0 4px 12px; margin-top: 6px; }
+.fb .move { font-weight: 640; color: var(--teal-d); }
+.fb .move.down { color: #A63A36; }
+.qfoot { margin-top: auto; padding-top: 14px; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.side { display: flex; flex-direction: column; gap: 16px; }
+.ladder { display: flex; flex-direction: column; gap: 6px; }
+.rung { display: grid; grid-template-columns: 38px 1fr; gap: 10px; align-items: center; padding: 7px 10px; border-radius: 10px; background: #fff; border: 1.5px solid var(--line); transition: border-color .25s, transform .25s; }
+.rung .lv { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .85rem; background: var(--l0); transition: background .25s, color .25s; }
+.rung .nm { font-weight: 600; font-size: .9rem; }
+.rung .m { font-size: .78rem; line-height: 1.3; color: var(--muted); }
+.rung.now { border-color: var(--teal); transform: translateX(-4px); }
+.rung .tg { font-size: .7rem; font-weight: 600; color: var(--saffron-d); background: #FDF0DA; border-radius: 4px; padding: 1px 5px; margin-left: 6px; }
+.runs { display: grid; gap: 8px; font-size: .84rem; }
+.run { display: flex; align-items: center; gap: 6px; }
+.run i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--right); }
+.run i.f { background: var(--right); }
+.run.dn i { border-color: var(--wrong); } .run.dn i.f { background: var(--wrong); }
+.run span { margin-left: 6px; color: var(--muted); }
+.hist svg { width: 100%; height: auto; display: block; }
+.variety { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.variety span { background: #fff; border: 1px dashed #BFD0CC; border-radius: 8px; padding: 6px 10px; font-size: .88rem; }
+
+/* What a learner gets */
+.ctrl { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin-bottom: 18px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.lanes { display: grid; gap: 10px; }
+.lane { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 8px 18px; align-items: start; background: #fff; border: 1px solid var(--line); border-left-width: 6px; border-radius: 12px; padding: 12px 14px; }
+@media (max-width: 700px) { .lane { grid-template-columns: 1fr; } }
+.lane.earlier { border-left-color: var(--l3); } .lane.now { border-left-color: var(--teal-d); } .lane.ahead { border-left-color: var(--saffron); } .lane.later { border-left-color: var(--l0); }
+.lane-head p { margin: 2px 0 0; font-size: .8rem; line-height: 1.35; color: var(--muted); }
+.lane-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; }
+.chip { display: inline-flex; gap: 10px; align-items: center; text-align: left; font-size: .82rem; line-height: 1.25; padding: 6px 8px 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+.chip:hover { border-color: var(--teal); }
+.chip small { display: block; font-size: .7rem; color: var(--muted); }
+.lvb { flex: none; font-size: .72rem; font-weight: 600; padding: 2px 6px; border-radius: 5px; background: var(--l1); color: var(--teal-d); }
+.later .chip { display: none; }
+.later.open .chip { display: inline-flex; opacity: .75; }
+.plan { display: flex; gap: 4px; margin-top: 14px; border-radius: 12px; overflow: hidden; }
+.plan > div { padding: 10px 12px; font-size: .8rem; line-height: 1.35; min-width: 0; }
+.plan b { display: block; font-size: .88rem; font-weight: 620; }
+.plan .warmup { background: var(--p-warmup); } .plan .main { background: var(--p-main); } .plan .review { background: var(--p-review); } .plan .challenge { background: var(--p-challenge); }
+@media (max-width: 640px) { .plan { flex-direction: column; } }
+
+/* Order */
+.order { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.order li { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.order li:not(:last-child)::after { content: ""; position: absolute; right: -11px; top: 50%; width: 8px; height: 8px; border-top: 2px solid var(--teal); border-right: 2px solid var(--teal); transform: translateY(-50%) rotate(45deg); }
+.order .n { font-size: .8rem; font-weight: 600; color: var(--teal); }
+.order .d { font-size: .84rem; color: var(--muted); line-height: 1.35; }
+.formula { margin-top: 14px; font-size: .92rem; }
+.formula b { font-weight: 600; }
+@media (max-width: 760px) { .order { grid-template-columns: 1fr 1fr; } .order li::after { display: none; } }
+
+/* Mastery */
+.mast svg { width: 100%; height: auto; display: block; }
+.mast text { font-family: Lexend, system-ui, sans-serif; }
+.ans { cursor: pointer; }
+.meters { display: grid; gap: 14px; }
+.meter-row { display: grid; grid-template-columns: 64px 1fr 168px; gap: 12px; align-items: center; font-size: .88rem; }
+.meter { position: relative; height: 12px; border-radius: 6px; background: #E3EBE9; }
+.meter > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--teal); transition: width .2s; }
+.meter > b { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--ink); }
+.verdict { display: inline-block; padding: 6px 14px; border-radius: 999px; font-weight: 600; font-size: .92rem; }
+.verdict.held { background: #CDEAE3; color: var(--teal-d); }
+.verdict.not { background: #FBE3BD; color: var(--saffron-d); }
+input[type="range"] { width: 100%; accent-color: var(--teal); }
+.slider { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; margin: 6px 0 16px; font-size: .9rem; }
+
+/* Review timeline + facts timeline */
+.tl svg { width: 100%; height: auto; display: block; }
+.tl text { font-family: Lexend, system-ui, sans-serif; }
+
+/* Mistakes */
+.cloud { display: flex; flex-wrap: wrap; gap: 6px; }
+.cloud button { font-size: .8rem; padding: 5px 10px; border-radius: 999px; border: 1px solid #EFC8C6; background: #fff; color: #7A2F2C; cursor: pointer; }
+.cloud button:hover { border-color: var(--wrong); }
+.cloud button[aria-pressed="true"] { background: var(--wrong); border-color: var(--wrong); color: #fff; }
+.errs { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 22px; align-items: start; }
+@media (max-width: 860px) { .errs { grid-template-columns: 1fr; } }
+.tipbox { padding: 14px 18px; border-left: 4px solid var(--wrong); background: #fff; border-radius: 0 12px 12px 0; position: sticky; top: 90px; }
+.tipbox b { display: block; font-weight: 640; margin-bottom: 4px; }
+
+/* Coverage map */
+.cov { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 26px; }
+@media (max-width: 940px) { .cov { grid-template-columns: 1fr; } }
+.board-name { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 0 0 10px; }
+.board-name span { font-size: .86rem; color: var(--muted); }
+.tgrid { display: grid; grid-template-columns: 78px repeat(3, minmax(0, 1fr)); gap: 7px 14px; align-items: center; margin-bottom: 26px; }
+.tgrid .hd { font-size: .78rem; color: var(--muted); }
+.tgrid .gl { font-size: .86rem; font-weight: 600; }
+.tgrid .full { grid-column: 2 / span 3; }
+@media (max-width: 560px) { .tgrid { grid-template-columns: 58px repeat(3, minmax(0, 1fr)); gap: 6px 8px; } .tile { width: 22px; height: 22px; font-size: .6rem; } }
+.tiles { display: flex; flex-wrap: wrap; gap: 3px; }
+.tile { width: 24px; height: 24px; padding: 0; border-radius: 6px; border: 1px solid #D9D3C6; background: #F2EFE8; font-size: .66rem; color: #8F897C; cursor: pointer; }
+.tile.has { background: var(--l3); border-color: var(--l3); color: #fff; }
+.tile.has.m { background: var(--l4); border-color: var(--l4); }
+.tile.has.x { background: var(--l5); border-color: var(--l5); }
+.tile[aria-pressed="true"] { outline: 3px solid var(--saffron); outline-offset: 1px; }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px; align-self: start; position: sticky; top: 84px; }
+.panel .where { font-size: .82rem; color: var(--muted); margin-bottom: 10px; }
+.sk { border-top: 1px solid var(--line); padding: 10px 0; }
+.sk:first-of-type { border-top: 0; }
+.sk .t { font-weight: 600; font-size: .92rem; }
+.sk .s { font-size: .82rem; color: var(--muted); line-height: 1.35; margin: 2px 0 6px; }
+.lvdots { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 8px; }
+.lvdots i { width: 16px; height: 8px; border-radius: 3px; background: var(--l0); }
+.lvdots i.t { background: var(--l3); }
+.lvdots i.tt { background: var(--saffron); }
+.keyrow { display: flex; gap: 16px; flex-wrap: wrap; font-size: .82rem; color: var(--muted); margin-bottom: 18px; }
+.keyrow i { display: inline-block; width: 13px; height: 13px; border-radius: 4px; margin-right: 6px; vertical-align: -2px; }
+
+/* Home network */
+.net svg { width: 100%; height: auto; display: block; }
+.net text { font-family: Lexend, system-ui, sans-serif; }
+.dev { fill: #fff; stroke: var(--ink); stroke-width: 2; }
+.devscreen { fill: #E4F2EF; }
+.box { fill: #fff; stroke: var(--line); stroke-width: 1.5; }
+.mac { fill: var(--teal); }
+.wire { fill: none; stroke: #9DB9B4; stroke-width: 2; stroke-dasharray: 5 6; }
+.packet { fill: var(--saffron); }
+.ntitle { font-size: 16px; font-weight: 600; fill: var(--ink); }
+.nsub { font-size: 12.5px; fill: var(--muted); }
+.ntitle-w { font-size: 16px; font-weight: 600; fill: #fff; }
+.nsub-w { font-size: 12.5px; fill: #CFE7E2; }
+.db { fill: #fff; stroke: #fff; }
+.pulse { animation: pulse .6s ease-out; }
+@keyframes pulse { 50% { transform: scale(1.06); } }
+.rules { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.rules div { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: .86rem; line-height: 1.4; }
+.rules b { display: block; font-weight: 600; font-size: .92rem; margin-bottom: 2px; }
+@media (max-width: 860px) { .rules { grid-template-columns: 1fr 1fr; } }
+
+/* Layers */
+.layers { display: grid; gap: 6px; }
+.layer { display: grid; grid-template-columns: 170px 1fr; gap: 6px 16px; align-items: center; width: 100%; text-align: left; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+.layer:hover { border-color: var(--teal); }
+.layer .nm { font-weight: 640; }
+.layer .nm small { display: block; font-weight: 340; font-size: .78rem; color: var(--muted); }
+.mods { display: flex; flex-wrap: wrap; gap: 6px; }
+.mods span { font-size: .8rem; padding: 3px 9px; border-radius: 6px; background: #EAF3F1; }
+.layer .more { grid-column: 1 / -1; display: none; font-size: .86rem; color: var(--muted); padding-top: 6px; }
+.layer[aria-expanded="true"] .more { display: block; }
+.layer.core { background: var(--teal); border-color: var(--teal); color: #fff; }
+.layer.core .nm small, .layer.core .more { color: #CFE7E2; }
+.layer.core .mods span { background: rgba(255, 255, 255, .14); }
+@media (max-width: 640px) { .layer { grid-template-columns: 1fr; } }
+
+/* Pipeline */
+.pipe { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.pipe li { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.pipe li:not(:last-child)::after { content: ""; position: absolute; right: -11px; top: 50%; width: 8px; height: 8px; border-top: 2px solid var(--teal); border-right: 2px solid var(--teal); transform: translateY(-50%) rotate(45deg); }
+.pipe .big { font-size: 1.9rem; font-weight: 700; color: var(--teal); line-height: 1.05; letter-spacing: -.02em; }
+.pipe .t { font-weight: 600; margin: 6px 0 2px; font-size: .95rem; }
+.pipe .d { font-size: .82rem; color: var(--muted); line-height: 1.35; }
+@media (max-width: 880px) { .pipe { grid-template-columns: 1fr 1fr; } .pipe li::after { display: none; } }
+
+footer { margin-top: 110px; padding: 40px 0 56px; border-top: 1px solid var(--line); font-size: .9rem; color: var(--muted); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 28px; justify-content: space-between; }
+.nodata { padding: 40px; text-align: center; }
+</style>
+</head>
+<body>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="#">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0E6E6B"/><rect x="7" y="17" width="8" height="8" rx="2" fill="#fff"/><rect x="17" y="7" width="8" height="8" rx="2" fill="#E8930C"/><rect x="17" y="17" width="8" height="8" rx="2" fill="#fff"/></svg>
+      <span class="word">MathMe</span>
+    </a>
+    <nav class="links" aria-label="Sections">
+      <a href="#practice">Practice</a>
+      <a href="#syllabus">Syllabus</a>
+      <a href="#built">How it's built</a>
+      <a class="opt" href="https://github.com/paramadeep/math-practice">Code</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>A ten-minute maths workout that grows with the child.</h1>
+      <p class="lede">Questions follow the Samacheer Kalvi and NIOS textbooks. It runs on a computer at home and works on every device in the house.</p>
+      <div class="sheet wo" id="wo">
+        <div class="bar-head">
+          <span class="small">One workout, simulated and sped up. Each dot is one question.</span>
+          <button class="btn ghost" id="wo-play" type="button">Play</button>
+        </div>
+        <div class="scrollx"><svg id="wo-svg" viewBox="0 0 1000 250" role="img" aria-label="A ten-minute workout: warm-up, practice, review and challenge. Dots climb a level after three right answers in a row and drop after two wrong."></svg></div>
+        <p class="small swipe">Swipe to see the whole workout.</p>
+        <div class="legend">
+          <span><i style="background:var(--right)"></i>Right</span>
+          <span><i style="background:var(--slow)"></i>Right, but slow</span>
+          <span><i style="background:var(--wrong)"></i>Wrong</span>
+          <span>3 right in a row: up a level. 2 wrong in a row: down.</span>
+        </div>
+        <div class="parts" id="wo-parts"></div>
+      </div>
+    </div>
+    <div class="phonebox">
+      <div class="phone"><div class="screen" id="screen">
+        <img src="img/app-today.png" alt="Home screen: today's workout card with a Start workout button" class="on">
+        <img src="img/app-warmup.png" alt="Warm-up question: 7 + 2 with four answer buttons" loading="lazy">
+        <img src="img/app-skill.png" alt="Skill screen: the four levels of place value, target marked" loading="lazy">
+        <img src="img/app-map.png" alt="Map screen: number facts and Grade 4 chapters with progress bars" loading="lazy">
+      </div></div>
+      <div class="shots" role="group" aria-label="App screens">
+        <button class="pill" type="button" aria-pressed="true">Today</button>
+        <button class="pill" type="button" aria-pressed="false">Warm-up</button>
+        <button class="pill" type="button" aria-pressed="false">Levels</button>
+        <button class="pill" type="button" aria-pressed="false">Map</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="practice">
+  <div class="wrap">
+    <div class="band-head">
+      <h2>How practice works</h2>
+      <p>Short daily practice. Start where the child is. Move up when it is easy, step back when it is hard.</p>
+    </div>
+
+    <div class="fig">
+      <h3>Try it</h3>
+      <p class="cap">Real questions, made by the app's own code. Answer a few and watch the level move.</p>
+      <div class="sheet try" id="try">
+        <div class="qcard">
+          <div class="qtop">
+            <label class="small" for="try-skill">Topic</label>
+            <select id="try-skill"></select>
+            <span class="lvtag" id="try-lv">L1</span>
+            <span class="fast" id="try-fast"></span>
+          </div>
+          <div class="prompt" id="try-prompt" aria-live="polite"></div>
+          <div class="choices" id="try-choices"></div>
+          <div class="fb" id="try-fb" aria-live="polite"></div>
+          <div class="qfoot">
+            <span class="small" id="try-count"></span>
+            <button class="btn" id="try-next" type="button" hidden>Next question</button>
+          </div>
+        </div>
+        <div class="side">
+          <div class="ladder" id="try-ladder" aria-label="Levels"></div>
+          <div class="runs" id="try-runs"></div>
+          <div class="hist"><svg id="try-hist" viewBox="0 0 280 70" aria-hidden="true"></svg></div>
+        </div>
+      </div>
+      <div class="variety" id="try-variety" aria-label="Other questions at this level"></div>
+      <p class="small" style="margin-top:8px">Same level, other questions. Each level must make at least 8 different ones, and a workout never asks the same one twice.</p>
+    </div>
+
+    <div class="fig">
+      <h3>What a learner gets</h3>
+      <p class="cap">Pick a class. Everything up to that term is in. Earlier topics start with a quick check. Later grades never appear.</p>
+      <div class="sheet">
+        <div class="ctrl">
+          <div class="seg" id="pl-board" role="group" aria-label="Board"></div>
+          <div class="seg" id="pl-grade" role="group" aria-label="Grade"></div>
+          <div class="seg" id="pl-term" role="group" aria-label="Term"></div>
+        </div>
+        <div class="lanes" id="pl-lanes"></div>
+        <h4 style="margin-top:22px">First workout for a new learner here</h4>
+        <div class="plan" id="pl-plan"></div>
+      </div>
+    </div>
+
+    <div class="fig">
+      <h3>What comes first</h3>
+      <p class="cap">Each workout is planned fresh from the child's answers so far.</p>
+      <ol class="order">
+        <li><span class="n">1</span><h4>Gaps</h4><div class="d">Below target in a topic already taught at school.</div></li>
+        <li><span class="n">2</span><h4>Review</h4><div class="d">Held before, now due again.</div></li>
+        <li><span class="n">3</span><h4>Go further</h4><div class="d">At target. Harder levels above it.</div></li>
+        <li><span class="n">4</span><h4>Get ahead</h4><div class="d">Coming up later this school year.</div></li>
+      </ol>
+      <p class="formula">Gaps first by <b>how far below target</b> &times; <b>how many topics build on it</b> &times; <b>how unsure we are</b>. Topics practised in the last 2 hours go to the back. Prerequisites suggest; they never lock.</p>
+    </div>
+
+    <div class="fig two">
+      <div>
+        <h3>How a level is earned</h3>
+        <p class="cap">Levels come from answers, worked out fresh each time. Recent answers count most. Tap a dot to flip it; drag time forward.</p>
+        <div class="sheet mast">
+          <svg id="ms-svg" viewBox="0 0 520 120" aria-label="Ten answers at level 2 on a timeline"></svg>
+          <div class="slider"><input type="range" id="ms-days" min="0" max="120" value="0" aria-label="Days later"><span id="ms-days-out">Today</span></div>
+          <div class="meters" id="ms-meters"></div>
+        </div>
+      </div>
+      <div>
+        <h3>When topics come back</h3>
+        <p class="cap">A held topic returns for review. Each time it sticks, the wait grows.</p>
+        <div class="sheet tl"><svg id="rv-svg" viewBox="0 0 520 190" aria-label="Review gaps of 1, 3, 7, 16 and 35 days"></svg></div>
+      </div>
+    </div>
+
+    <div class="fig">
+      <h3>Mistakes have names</h3>
+      <p class="cap">Wrong choices are mistakes children really make. Each one gets its own tip. Tap one.</p>
+      <div class="errs">
+        <div class="cloud" id="er-cloud"></div>
+        <div class="tipbox" id="er-tip" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="syllabus">
+  <div class="wrap">
+    <div class="band-head">
+      <h2>What it covers</h2>
+      <p>Every maths chapter from the textbooks is on the map. Practice is written chapter by chapter, Grades 3 to 5 first.</p>
+    </div>
+    <div class="fig">
+      <h3>Every chapter, Grade 1 to 10</h3>
+      <div class="keyrow">
+        <span><i style="background:var(--l3)"></i>Practice ready (darker: more topics)</span>
+        <span><i style="background:#F2EFE8;border:1px solid #D9D3C6"></i>On the map</span>
+        <span>Tap a chapter.</span>
+      </div>
+      <div class="cov">
+        <div id="cov-grids"></div>
+        <aside class="panel" id="cov-panel" aria-live="polite"></aside>
+      </div>
+    </div>
+    <div class="fig">
+      <h3>Number facts start when the textbook starts them</h3>
+      <p class="cap">Facts are the warm-up in every workout, at the level each class needs.</p>
+      <div class="sheet tl scrollx"><svg id="fx-svg" viewBox="0 0 1000 250" aria-label="When each number fact starts, by grade and term"></svg></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="built">
+  <div class="wrap">
+    <div class="band-head">
+      <h2>How it's built</h2>
+      <p>A Flutter app, a small server on a Mac at home, and no cloud.</p>
+    </div>
+    <div class="fig">
+      <h3>One home, many devices</h3>
+      <p class="cap">Every device keeps its own copy and works offline. They share progress through the Mac. Press the button to send one answer around.</p>
+      <div class="sheet net">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:6px"><button class="btn" type="button" id="net-go">Answer on the tablet</button></div>
+        <div class="scrollx"><svg id="net-svg" viewBox="0 0 1000 380" aria-label="Phone, tablet and laptop sync with a portal on a Mac at home"></svg></div>
+        <p class="small swipe">Swipe to see the Mac.</p>
+        <p class="small" id="net-step" aria-live="polite" style="margin:8px 0 0">Devices sync every minute and right after each workout.</p>
+      </div>
+      <div class="rules">
+        <div><b>Answers are only added</b>Never changed or lost, so merging is safe.</div>
+        <div><b>Newest learner details win</b>Name, class and daily goal.</div>
+        <div><b>Finished beats open</b>A finished workout replaces an open copy.</div>
+        <div><b>New shared copy?</b>Devices send everything again.</div>
+      </div>
+    </div>
+    <div class="fig">
+      <h3>Inside the app</h3>
+      <p class="cap">The rules live in plain Dart with no Flutter in it, so they are tested without a phone. Tap a layer.</p>
+      <div class="layers" id="layers"></div>
+    </div>
+    <div class="fig">
+      <h3>From textbook to question</h3>
+      <ol class="pipe" id="pipe"></ol>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>MathMe. Made for daily practice at home.</span>
+    <span><a href="https://github.com/paramadeep/math-practice">Code</a> &nbsp; <a href="https://github.com/paramadeep/math-practice/blob/main/docs/DESIGN.md">Design notes</a> &nbsp; <a href="https://github.com/paramadeep/math-practice/blob/main/docs/IMPLEMENTATION.md">Code map</a></span>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script>
+(() => {
+'use strict';
+const D = window.MATHME;
+if (!D) { document.querySelector('main').insertAdjacentHTML('afterbegin', '<p class="nodata">The page data (data.js) did not load. Run <code>make site</code>.</p>'); return; }
+const R = D.rules, SK = D.skills;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, el = document) => el.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
+  return e;
+}
+function s(tag, attrs, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v != null) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  return e;
+}
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const FR = /\{(-?)(?:(\d+) )?([\d?]+)\/([\d?]+)\}/g;
+const math = (t) => esc(t)
+  .replace(FR, (m, neg, w, n, d) => `${neg ? '−' : ''}${w ? `<span class="whole">${w}</span>` : ''}<span class="frac"><span>${n}</span><span>${d}</span></span>`)
+  .replace(/\n/g, '<br>');
+const ROMAN = { 0: 'full year', 1: 'I', 2: 'II', 3: 'III' };
+const NIOS = { 3: 'A', 5: 'B', 8: 'C' };
+const LEVEL_NAMES = { 1: 'Recall', 2: 'Procedure', 3: 'Understand', 4: 'Apply', 5: 'Master' };
+const PART = {
+  warmup: { name: 'Warm-up', line: 'Number facts. Tap the answer. Fast.' },
+  main: { name: 'Practice', line: 'Two topics, taking turns. Type the answer.' },
+  review: { name: 'Review', line: 'Topics due again, at the level held.' },
+  challenge: { name: 'Challenge', line: 'One level above where practice starts.' },
+};
+const mmss = (secs) => `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+
+// Chapters by id, with their place.
+const CH = {};
+for (const b of D.boards) for (const g of b.grades) for (const bk of g.books) for (const c of bk.chapters) CH[c.id] = { ...c, board: b.id, grade: g.grade, term: bk.term };
+const isFact = (id) => !CH[SK[id].chapter];
+function placeName(board, grade, term) {
+  if (board === 'nios') return `NIOS Level ${NIOS[grade]}`;
+  return `Grade ${grade}` + (term ? ` Term ${ROMAN[term]}` : '');
+}
+function skillWhere(id) {
+  if (isFact(id)) return 'Number facts';
+  const c = CH[SK[id].chapter];
+  return placeName(c.board, c.grade, c.term);
+}
+
+/* ---------- Header border on scroll ---------- */
+const top = $('#top');
+addEventListener('scroll', () => top.classList.toggle('scrolled', scrollY > 8), { passive: true });
+
+/* ---------- Phone screens ---------- */
+{
+  const imgs = [...document.querySelectorAll('#screen img')];
+  const btns = [...document.querySelectorAll('.shots button')];
+  btns.forEach((b, i) => b.addEventListener('click', () => {
+    imgs.forEach((im, j) => im.classList.toggle('on', i === j));
+    btns.forEach((x, j) => x.setAttribute('aria-pressed', String(i === j)));
+  }));
+}
+
+/* ---------- Hero: a simulated workout ---------- */
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function simulate() {
+  const rnd = mulberry(25);
+  const side = R.sideSeconds, total = R.workoutMinutes * 60;
+  const parts = [
+    { k: 'warmup', secs: side, every: 6, p: .9, skills: [{ lv: 1, max: 2 }] },
+    { k: 'main', secs: total - 3 * side, every: 20, p: .82, skills: [{ lv: 3, max: 4, tag: 'Quick check' }, { lv: 1, max: 4, tag: 'New topic' }] },
+    { k: 'review', secs: side, every: 14, p: .85, skills: [{ lv: 2, max: 4 }] },
+    { k: 'challenge', secs: side, every: 26, p: .6, skills: [{ lv: 4, max: 4 }] },
+  ];
+  const dots = [];
+  let t0 = 0;
+  for (const p of parts) {
+    p.start = t0; p.end = t0 + p.secs;
+    p.series = p.skills.map((sk) => ({ tag: sk.tag, pts: [] }));
+    const runs = p.skills.map(() => ({ r: 0, w: 0 }));
+    let t = t0 + 3, i = 0;
+    while (t < p.end - 3) {
+      const si = i % p.skills.length, sk = p.skills[si], run = runs[si];
+      const right = rnd() < p.p, slow = right && rnd() < .12;
+      const out = right ? (slow ? 'slow' : 'right') : 'wrong';
+      dots.push({ t, lv: sk.lv, out });
+      p.series[si].pts.push([t, sk.lv]);
+      if (right && !slow) { run.w = 0; if (++run.r >= R.upAfter) { sk.lv = Math.min(sk.lv + 1, sk.max); run.r = 0; } }
+      else if (!right) { run.r = 0; if (++run.w >= R.downAfter) { sk.lv = Math.max(sk.lv - 1, 1); run.w = 0; } }
+      else { run.r = 0; run.w = 0; }
+      t += p.every * (0.75 + rnd() * 0.5); i++;
+    }
+    t0 = p.end;
+  }
+  return { parts, dots, total };
+}
+{
+  const svg = $('#wo-svg'), sim = simulate();
+  const X0 = 46, X1 = 992, xOf = (t) => X0 + t / sim.total * (X1 - X0), yOf = (lv) => 216 - (lv - 1) * 48;
+  for (let lv = 1; lv <= 4; lv++) {
+    svg.append(s('text', { x: 6, y: yOf(lv) + 4, class: 'lvl' }, `L${lv}`));
+  }
+  for (const p of sim.parts) {
+    const x = xOf(p.start) + 1.5, w = xOf(p.end) - xOf(p.start) - 3;
+    svg.append(s('rect', { x, y: 46, width: w, height: 194, rx: 8, class: `pbg-${p.k}` }));
+    svg.append(s('text', { x: x + 10, y: 30, class: 'plabel', id: `wo-l-${p.k}` }, PART[p.k].name));
+    if (w > 120) svg.append(s('text', { x: x + w - 10, y: 30, class: 'pdur', 'text-anchor': 'end' }, mmss(p.secs)));
+  }
+  for (let lv = 1; lv <= 4; lv++) svg.append(s('line', { x1: X0, x2: X1, y1: yOf(lv), y2: yOf(lv), class: 'gridln' }));
+  const clip = s('clipPath', { id: 'wo-clip' }), clipRect = s('rect', { x: 0, y: 0, width: X0, height: 250 });
+  clip.append(clipRect);
+  const defs = s('defs'); defs.append(clip); svg.append(defs);
+  const g = s('g', { 'clip-path': 'url(#wo-clip)' });
+  for (const p of sim.parts) for (const se of p.series) {
+    if (!se.pts.length) continue;
+    let d = `M${xOf(se.pts[0][0])},${yOf(se.pts[0][1])}`;
+    for (let i = 1; i < se.pts.length; i++) d += ` H${xOf(se.pts[i][0])} V${yOf(se.pts[i][1])}`;
+    g.append(s('path', { d, class: 'series' }));
+    if (se.tag) g.append(s('text', { x: xOf(se.pts[0][0]) + 4, y: yOf(se.pts[0][1]) - 12, class: 'tagA' }, se.tag));
+  }
+  for (const d of sim.dots) g.append(s('circle', { cx: xOf(d.t), cy: yOf(d.lv), r: 6, class: `dot-${d.out}` }));
+  svg.append(g);
+  const head = s('line', { x1: X0, x2: X0, y1: 42, y2: 244, class: 'playhead' });
+  svg.append(head);
+
+  const partsEl = $('#wo-parts');
+  for (const p of sim.parts) {
+    partsEl.append(h('div', { class: `part ${p.k}`, id: `wo-p-${p.k}` }, h('b', null, `${PART[p.k].name} ${mmss(p.secs)}`), PART[p.k].line));
+  }
+  const btn = $('#wo-play');
+  let raf = 0;
+  function show(t) {
+    const x = xOf(t);
+    clipRect.setAttribute('width', x + 8);
+    head.setAttribute('x1', x); head.setAttribute('x2', x);
+    head.style.opacity = t >= sim.total ? 0 : 1;
+    for (const p of sim.parts) $(`#wo-p-${p.k}`).classList.toggle('on', t < sim.total && t >= p.start && t < p.end);
+  }
+  function play() {
+    cancelAnimationFrame(raf);
+    const ms = 9000, t0 = performance.now();
+    btn.textContent = 'Playing';
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / ms) * sim.total;
+      show(t);
+      if (t < sim.total) raf = requestAnimationFrame(step); else btn.textContent = 'Replay';
+    };
+    raf = requestAnimationFrame(step);
+  }
+  btn.addEventListener('click', play);
+  if (reduced) { show(sim.total); btn.textContent = 'Replay'; }
+  else play();
+}
+
+/* ---------- Try it ---------- */
+const tryEl = {
+  select: $('#try-skill'), lv: $('#try-lv'), fast: $('#try-fast'), prompt: $('#try-prompt'), choices: $('#try-choices'),
+  fb: $('#try-fb'), next: $('#try-next'), count: $('#try-count'), ladder: $('#try-ladder'), runs: $('#try-runs'), hist: $('#try-hist'), variety: $('#try-variety'),
+};
+const T = { id: null, level: 1, right: 0, wrong: 0, idx: {}, q: null, at: 0, hist: [], done: false, timer: 0 };
+{
+  const groups = new Map([['Number facts', []]]);
+  const order = Object.keys(SK).sort((a, b) => {
+    const ca = CH[SK[a].chapter], cb = CH[SK[b].chapter];
+    const ka = ca ? `${ca.board === 'tn' ? 0 : 1}${String(ca.grade).padStart(2, '0')}${ca.term}${String(ca.n).padStart(2, '0')}` : '0';
+    const kb = cb ? `${cb.board === 'tn' ? 0 : 1}${String(cb.grade).padStart(2, '0')}${cb.term}${String(cb.n).padStart(2, '0')}` : '0';
+    return ka.localeCompare(kb);
+  });
+  for (const id of order) {
+    const c = CH[SK[id].chapter];
+    const g = c ? (c.board === 'nios' ? `NIOS Level ${NIOS[c.grade]}` : `Samacheer Grade ${c.grade}`) : 'Number facts';
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push(id);
+  }
+  for (const [g, ids] of groups) {
+    const og = h('optgroup', { label: g });
+    for (const id of ids) {
+      const c = CH[SK[id].chapter];
+      og.append(h('option', { value: id }, SK[id].title + (c && c.term ? ` (Term ${ROMAN[c.term]})` : '')));
+    }
+    tryEl.select.append(og);
+  }
+  tryEl.select.addEventListener('change', () => setSkill(tryEl.select.value));
+  tryEl.next.addEventListener('click', nextQuestion);
+}
+function setSkill(id, scroll) {
+  const sk = SK[id];
+  Object.assign(T, { id, level: sk.min, right: 0, wrong: 0, idx: {}, hist: [] });
+  tryEl.select.value = id;
+  renderLadder();
+  nextQuestion();
+  if (scroll) $('#try').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+}
+function renderLadder() {
+  const sk = SK[T.id];
+  tryEl.ladder.replaceChildren();
+  for (let l = sk.max; l >= sk.min; l--) {
+    const reached = l <= T.level;
+    const lv = h('span', { class: 'lv' }, `L${l}`);
+    lv.style.background = reached ? `var(--l${Math.min(l + 1, 5)})` : '';
+    lv.style.color = reached && l >= 2 ? '#fff' : '';
+    tryEl.ladder.append(h('div', { class: `rung${l === T.level ? ' now' : ''}` }, lv,
+      h('div', null, h('div', { class: 'nm' }, LEVEL_NAMES[l] || '', l === sk.target ? h('span', { class: 'tg' }, 'target') : null),
+        h('div', { class: 'm' }, sk.levels[l] || ''))));
+  }
+  tryEl.lv.textContent = `L${T.level} ${LEVEL_NAMES[T.level] || ''}`;
+  tryEl.runs.replaceChildren(
+    h('div', { class: 'run' }, ...Array.from({ length: R.upAfter }, (_, i) => h('i', { class: i < T.right ? 'f' : '' })), h('span', null, `${R.upAfter} right in a row: up`)),
+    h('div', { class: 'run dn' }, ...Array.from({ length: R.downAfter }, (_, i) => h('i', { class: i < T.wrong ? 'f' : '' })), h('span', null, `${R.downAfter} wrong in a row: down`)),
+  );
+  // History: level of each answer, coloured by result.
+  const svg = tryEl.hist, n = T.hist.length, max = sk.max, min = sk.min;
+  svg.replaceChildren();
+  const yOf = (l) => max === min ? 35 : 60 - (l - min) / (max - min) * 50;
+  const last = T.hist.slice(-20);
+  last.forEach((a, i) => {
+    const x = 10 + i * 13.5;
+    if (i) svg.append(s('line', { x1: x - 13.5, y1: yOf(last[i - 1].level), x2: x, y2: yOf(a.level), stroke: '#9DB9B4', 'stroke-width': 1.5 }));
+  });
+  last.forEach((a, i) => svg.append(s('circle', { cx: 10 + i * 13.5, cy: yOf(a.level), r: 4.5, class: `dot-${a.out}` })));
+  if (!n) svg.append(s('text', { x: 0, y: 40, fill: '#586866', 'font-size': 12, 'font-family': 'Lexend' }, 'Your answers will show here.'));
+  // Other questions at this level.
+  tryEl.variety.replaceChildren(...(sk.samples[T.level] || []).slice(0, 8).map((q) => h('span', { html: math(q.p.split('\n')[0]) })));
+}
+function nextQuestion() {
+  clearTimeout(T.timer);
+  const sk = SK[T.id], list = sk.samples[T.level];
+  const i = ((T.idx[T.level] ?? -1) + 1) % list.length;
+  T.idx[T.level] = i;
+  T.q = list[i]; T.done = false; T.at = performance.now();
+  tryEl.prompt.innerHTML = math(T.q.p);
+  tryEl.choices.replaceChildren(...T.q.c.map((c, k) => h('button', { class: 'choice', type: 'button', html: math(c), onclick: () => answer(k) })));
+  tryEl.fb.replaceChildren();
+  tryEl.next.hidden = true;
+  tryEl.fast.textContent = `fast: under ${Math.round(T.q.ms * R.slowFactor / 1000)} s`;
+  tryEl.count.textContent = T.hist.length ? `${T.hist.filter((a) => a.out !== 'wrong').length} of ${T.hist.length} right` : '';
+}
+function answer(k) {
+  if (T.done) return;
+  T.done = true;
+  const q = T.q, sk = SK[T.id], ms = performance.now() - T.at;
+  const correct = k === q.r, slow = correct && ms > q.ms * R.slowFactor;
+  const before = T.level;
+  if (correct && !slow) { T.wrong = 0; if (++T.right >= R.upAfter) { T.level = Math.min(T.level + 1, sk.max); T.right = 0; } }
+  else if (!correct) { T.right = 0; if (++T.wrong >= R.downAfter) { T.level = Math.max(T.level - 1, sk.min); T.wrong = 0; } }
+  else { T.right = 0; T.wrong = 0; }
+  T.hist.push({ level: before, out: correct ? (slow ? 'slow' : 'right') : 'wrong' });
+  [...tryEl.choices.children].forEach((b, i) => { b.disabled = true; if (i === q.r) b.classList.add('is-right'); if (i === k && !correct) b.classList.add('is-wrong'); });
+  const parts = [];
+  if (correct && !slow) parts.push(h('span', null, 'Right. '));
+  if (slow) parts.push(h('span', null, `Right, but it took ${Math.round(ms / 1000)} s. A slow right answer keeps the level where it is. `));
+  if (!correct) {
+    const err = q.e[k] || 'other';
+    parts.push(h('span', { html: `Not quite. ${math(q.x)}` }));
+    parts.push(h('span', { class: 'tip' }, D.errors[err] || D.errors.other));
+  }
+  if (T.level > before) parts.push(h('span', { class: 'move' }, ` Level up: L${T.level}.`));
+  if (T.level < before) parts.push(h('span', { class: 'move down' }, ` Down a level: L${T.level}.`));
+  tryEl.fb.replaceChildren(...parts);
+  renderLadder();
+  tryEl.next.hidden = false;
+  if (correct) T.timer = setTimeout(nextQuestion, T.level !== before ? 1800 : 1100);
+  else tryEl.next.focus({ preventScroll: true });
+}
+setSkill(SK['tn.g4.t1.numbers.place-value'] ? 'tn.g4.t1.numbers.place-value' : Object.keys(SK)[0]);
+
+/* ---------- What a learner gets ---------- */
+const PL = { board: 'tn', grade: 4, term: 2 };
+function renderPlace() {
+  const boards = D.boards;
+  const segBoard = $('#pl-board'), segGrade = $('#pl-grade'), segTerm = $('#pl-term');
+  segBoard.replaceChildren(...boards.map((b) => h('button', { class: 'pill', type: 'button', 'aria-pressed': String(b.id === PL.board), onclick: () => {
+    PL.board = b.id; PL.grade = b.grades[b.id === 'tn' ? 3 : 0].grade; PL.term = b.grades.find((g) => g.grade === PL.grade).books[0].term; renderPlace();
+  } }, b.id === 'tn' ? 'Samacheer Kalvi' : 'NIOS')));
+  const board = boards.find((b) => b.id === PL.board);
+  segGrade.replaceChildren(...board.grades.map((g) => h('button', { class: 'pill', type: 'button', 'aria-pressed': String(g.grade === PL.grade), onclick: () => {
+    PL.grade = g.grade; const terms = g.books.map((bk) => bk.term); if (!terms.includes(PL.term)) PL.term = terms[0]; renderPlace();
+  } }, PL.board === 'nios' ? `Level ${NIOS[g.grade]}` : `Grade ${g.grade}`)));
+  const grade = board.grades.find((g) => g.grade === PL.grade);
+  const terms = grade.books.map((bk) => bk.term);
+  segTerm.replaceChildren(...(terms.length > 1 ? terms.map((t) => h('button', { class: 'pill', type: 'button', 'aria-pressed': String(t === PL.term), onclick: () => { PL.term = t; renderPlace(); } }, `Term ${ROMAN[t]}`)) : [h('span', { class: 'small' }, 'Full-year book')]));
+  const place = D.places.find((p) => p.board === PL.board && p.grade === PL.grade && p.term === PL.term);
+  const lanes = { earlier: [], now: [], ahead: [], later: [] };
+  const key = (id) => { const c = CH[SK[id].chapter]; return c ? c.grade * 100 + c.term * 10 + c.n / 100 : 0; };
+  for (const [id, v] of Object.entries(place.skills).sort((a, b) => key(a[0]) - key(b[0]))) lanes[v[0]].push([id, v]);
+  const meta = {
+    earlier: ['Quick check', 'Taught before. Starts at its target; a few right answers move on.'],
+    now: ['This term', 'Starts at the first level.'],
+    ahead: ['Get ahead', 'Later this year. Optional, after the rest.'],
+    later: ['Not asked', 'Later grades.'],
+  };
+  const lanesEl = $('#pl-lanes');
+  lanesEl.replaceChildren(...Object.entries(lanes).map(([k, list]) => {
+    const chips = h('div', { class: 'lane-chips' });
+    const lane = h('div', { class: `lane ${k}` }, h('div', { class: 'lane-head' }, h('h4', { style: 'margin:0' }, `${meta[k][0]} `, h('span', { class: 'small' }, String(list.length))), h('p', null, meta[k][1])), chips);
+    for (const [id, v] of list) {
+      chips.append(h('button', { class: 'chip', type: 'button', title: 'Try this topic', onclick: () => setSkill(id, true) },
+        h('span', null, SK[id].title, h('small', null, skillWhere(id))), k === 'later' ? null : h('span', { class: 'lvb', title: 'Starts at this level' }, `L${v[2]}`)));
+    }
+    if (k === 'later' && list.length) chips.append(h('button', { class: 'pill', type: 'button', onclick: (e) => { lane.classList.toggle('open'); e.target.textContent = lane.classList.contains('open') ? 'Hide' : 'Show them'; } }, 'Show them'));
+    if (!list.length) chips.append(h('span', { class: 'small' }, 'None'));
+    return lane;
+  }));
+  const plan = $('#pl-plan');
+  plan.replaceChildren(...place.workout.map((p) => {
+    const div = h('div', { class: p.kind }, h('b', null, `${PART[p.kind].name} ${mmss(p.secs)}`),
+      p.skills.map(([id, lv]) => h('div', null, `${SK[id].title} `, h('span', { class: 'small' }, `L${lv}`))));
+    div.style.flex = `${p.secs} 1 0`;
+    return div;
+  }));
+}
+renderPlace();
+
+/* ---------- How a level is earned ---------- */
+{
+  const level = 2, need = R.minEvidence, bar = R.thresholds[String(level)];
+  const answers = [9, 8, 8, 7, 5, 4, 3, 2, 1, 0].map((ago, i) => ({ ago, right: ![2, 6].includes(i) }));
+  const svg = $('#ms-svg'), range = $('#ms-days'), out = $('#ms-days-out'), meters = $('#ms-meters');
+  const weight = (age) => Math.pow(0.5, age / R.halfLifeDays);
+  function render() {
+    const later = +range.value;
+    out.textContent = later ? `${later} days later` : 'Today';
+    const span = 10 + later, x = (age) => 470 - age / span * 430;
+    svg.replaceChildren();
+    svg.append(s('line', { x1: 30, x2: 480, y1: 70, y2: 70, stroke: '#9DB9B4', 'stroke-width': 2 }));
+    svg.append(s('line', { x1: 480, x2: 480, y1: 40, y2: 92, stroke: 'var(--ink)', 'stroke-width': 2 }));
+    svg.append(s('text', { x: 480, y: 112, 'text-anchor': 'middle', 'font-size': 13, fill: 'var(--ink)' }, 'now'));
+    svg.append(s('text', { x: 30, y: 112, 'font-size': 13, fill: '#586866' }, `${span} days ago`));
+    svg.append(s('text', { x: 30, y: 24, 'font-size': 13, fill: '#586866' }, `Ten answers at L${level}. Bigger dot, more weight.`));
+    let E = 0, C = 0;
+    answers.forEach((a, i) => {
+      const age = a.ago + later, w = weight(age);
+      E += w; if (a.right) C += w;
+      const c = s('circle', { cx: x(age) - 10 + (i % 2) * 4, cy: 70 + (i % 2 ? -12 : 12) * 0.9, r: 3 + 7 * w, class: `ans dot-${a.right ? 'right' : 'wrong'}`, tabindex: 0, role: 'button', 'aria-label': `Answer ${a.ago} days before: ${a.right ? 'right' : 'wrong'}. Activate to flip.` });
+      const flip = () => { a.right = !a.right; render(); };
+      c.addEventListener('click', flip);
+      c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+      svg.append(c);
+    });
+    const acc = E ? C / E : 0, held = E >= need && acc >= bar;
+    meters.replaceChildren(
+      h('div', { class: 'meter-row' }, h('span', null, 'Weight'), meterBar(E / 10, need / 10), h('span', null, `${E.toFixed(1)} of ${need} needed`)),
+      h('div', { class: 'meter-row' }, h('span', null, 'Right'), meterBar(acc, bar), h('span', null, `${Math.round(acc * 100)}% (${Math.round(bar * 100)}% needed)`)),
+      h('div', null, h('span', { class: `verdict ${held ? 'held' : 'not'}` }, held ? `L${level} held` : (E < need ? `Faded: due for practice` : `Not held: too many wrong`)),
+        h('span', { class: 'small', style: 'margin-left:10px' }, `Weight halves every ${R.halfLifeDays} days.`)),
+    );
+  }
+  function meterBar(v, mark) {
+    const m = h('div', { class: 'meter' }, h('i'), h('b'));
+    m.firstChild.style.width = `${Math.min(1, v) * 100}%`;
+    m.lastChild.style.left = `${mark * 100}%`;
+    return m;
+  }
+  range.addEventListener('input', render);
+  render();
+}
+
+/* ---------- Review gaps ---------- */
+{
+  const svg = $('#rv-svg'), gaps = R.reviewDays;
+  const days = [0]; for (const g of gaps) days.push(days[days.length - 1] + g);
+  const maxDay = days[days.length - 1], x = (d) => 30 + Math.sqrt(d / maxDay) * 460;
+  svg.append(s('line', { x1: 20, x2: 500, y1: 130, y2: 130, stroke: '#9DB9B4', 'stroke-width': 2 }));
+  days.forEach((d, i) => {
+    if (i) {
+      const x0 = x(days[i - 1]), x1 = x(d), mid = (x0 + x1) / 2, hgt = 18 + i * 12;
+      svg.append(s('path', { d: `M${x0},124 Q${mid},${124 - hgt * 2} ${x1},124`, fill: 'none', stroke: 'var(--teal)', 'stroke-width': 2, 'stroke-opacity': .5 }));
+      svg.append(s('text', { x: mid, y: 124 - hgt - 6, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 600, fill: 'var(--teal-d)' }, `+${gaps[i - 1]}`));
+    }
+    svg.append(s('circle', { cx: x(d), cy: 130, r: 8, fill: i ? 'var(--l3)' : 'var(--teal-d)' }));
+    svg.append(s('text', { x: x(d), y: 158, 'text-anchor': 'middle', 'font-size': 12, fill: '#586866' }, `day ${d}`));
+  });
+  svg.append(s('text', { x: 20, y: 184, 'font-size': 12.5, fill: '#586866' }, 'Gaps in days, when each review goes well.'));
+}
+
+/* ---------- Mistakes ---------- */
+{
+  const cloud = $('#er-cloud'), tip = $('#er-tip');
+  const names = Object.keys(D.errors).filter((k) => k !== 'other').sort();
+  const pick = (k) => {
+    [...cloud.children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
+    tip.replaceChildren(h('b', null, k.replace(/-/g, ' ')), D.errors[k]);
+  };
+  for (const k of names) cloud.append(h('button', { type: 'button', 'data-k': k, 'aria-pressed': 'false', onclick: () => pick(k) }, k.replace(/-/g, ' ')));
+  pick(names.includes('face-value') ? 'face-value' : names[0]);
+}
+
+/* ---------- Coverage map ---------- */
+{
+  const grids = $('#cov-grids'), panel = $('#cov-panel');
+  let selected = null;
+  function select(id, btn) {
+    if (selected) selected.setAttribute('aria-pressed', 'false');
+    selected = btn; btn.setAttribute('aria-pressed', 'true');
+    const c = CH[id];
+    panel.replaceChildren(
+      h('h4', null, `${c.n}. ${c.title}`),
+      h('div', { class: 'where' }, placeName(c.board, c.grade, c.term) + (c.board === 'tn' && !c.term ? ', full-year book' : '')),
+    );
+    if (!c.skills.length) { panel.append(h('p', { class: 'small' }, 'On the map. Practice for this chapter is not written yet.')); return; }
+    for (const id2 of c.skills) {
+      const sk = SK[id2];
+      const dots = h('span', { class: 'lvdots', title: `Target L${sk.target} of ${sk.max}` }, ...Array.from({ length: sk.max }, (_, i) => h('i', { class: i + 1 === sk.target ? 'tt' : (i + 1 < sk.target ? 't' : '') })));
+      panel.append(h('div', { class: 'sk' }, h('div', { class: 't' }, sk.title), h('div', { class: 's' }, sk.summary),
+        dots, h('button', { class: 'pill', type: 'button', onclick: () => setSkill(id2, true) }, 'Try it')));
+    }
+  }
+  let first = null;
+  for (const b of D.boards) {
+    const chapters = b.grades.flatMap((g) => g.books.flatMap((bk) => bk.chapters));
+    const withPractice = chapters.filter((c) => c.skills.length).length;
+    grids.append(h('div', { class: 'board-name' }, h('h4', { style: 'margin:0' }, b.id === 'tn' ? 'Samacheer Kalvi' : 'NIOS Open Basic Education'), h('span', null, `${chapters.length} chapters, ${withPractice} with practice`)));
+    const grid = h('div', { class: 'tgrid' });
+    if (b.id === 'tn') grid.append(h('span'), ...[1, 2, 3].map((t) => h('span', { class: 'hd' }, `Term ${ROMAN[t]}`)));
+    for (const g of b.grades) {
+      grid.append(h('span', { class: 'gl' }, b.id === 'nios' ? `Level ${NIOS[g.grade]}` : `Grade ${g.grade}`));
+      for (const bk of g.books) {
+        const tiles = h('div', { class: `tiles${bk.term ? '' : ' full'}` });
+        for (const c of bk.chapters) {
+          const n = c.skills.length;
+          const btn = h('button', { class: `tile${n ? ' has' : ''}${n >= 5 ? ' x' : n >= 2 ? ' m' : ''}`, type: 'button', 'aria-pressed': 'false', title: `${c.title}${n ? `: ${n} topic${n > 1 ? 's' : ''}` : ''}`, 'aria-label': `${placeName(b.id, g.grade, bk.term)}, chapter ${c.n}: ${c.title}` }, String(c.n));
+          btn.addEventListener('click', () => select(c.id, btn));
+          tiles.append(btn);
+          if (c.id === 'tn.g4.t1.numbers') first = [c.id, btn];
+        }
+        grid.append(tiles);
+      }
+    }
+    grids.append(grid);
+  }
+  if (first) select(...first);
+}
+
+/* ---------- Number facts timeline ---------- */
+{
+  const svg = $('#fx-svg'), G = 5, X0 = 150, X1 = 985;
+  const x = (grade, term) => X0 + ((grade - 1) * 3 + Math.max(term, 1) - 1) / (G * 3) * (X1 - X0);
+  for (let g = 1; g <= G; g++) {
+    svg.append(s('text', { x: x(g, 1) + 4, y: 22, 'font-size': 13, 'font-weight': 600, fill: 'var(--ink)' }, `Grade ${g}`));
+    for (let t = 1; t <= 3; t++) {
+      svg.append(s('line', { x1: x(g, t), x2: x(g, t), y1: 32, y2: 236, stroke: t === 1 ? 'rgba(29,43,42,.22)' : 'rgba(29,43,42,.08)' }));
+      svg.append(s('text', { x: x(g, t) + 4, y: 246, 'font-size': 10.5, fill: '#586866' }, ROMAN[t]));
+    }
+  }
+  D.facts.forEach((id, row) => {
+    const sk = SK[id], y = 46 + row * 48;
+    svg.append(s('text', { x: 0, y: y + 22, 'font-size': 14, 'font-weight': 500, fill: 'var(--ink)' }, sk.title));
+    const tg = sk.targets || [];
+    if (tg.length) svg.append(s('rect', { x: X0, y: y + 6, width: x(tg[0][0], tg[0][1]) - X0, height: 24, rx: 6, fill: 'none', stroke: '#CFC8BA', 'stroke-dasharray': '4 4' }));
+    tg.forEach(([g, t, lv], i) => {
+      const xa = x(g, t), xb = i + 1 < tg.length ? x(tg[i + 1][0], tg[i + 1][1]) : X1;
+      const bar = s('g');
+      bar.append(s('title', null, `L${lv}: ${sk.levels[lv] || ''}`));
+      bar.append(s('rect', { x: xa + 1, y: y + 4, width: xb - xa - 2, height: 28, rx: 7, fill: `var(--l${lv + 1})` }));
+      svg.append(bar);
+      const room = Math.floor((xb - xa - 20) / 7);
+      let label = `L${lv} ${sk.levels[lv] || ''}`;
+      if (label.length > room) { label = label.slice(0, room); label = label.slice(0, Math.max(2, label.lastIndexOf(' '))) + '…'; }
+      bar.append(s('text', { x: xa + 10, y: y + 23, 'font-size': 12.5, 'font-weight': 600, fill: lv >= 2 ? '#fff' : 'var(--teal-d)' }, label));
+    });
+  });
+}
+
+/* ---------- Home network ---------- */
+{
+  const svg = $('#net-svg');
+  const devices = [
+    { id: 'phone', name: 'Phone', cx: 110, cy: 70, draw: (g) => { g.append(s('rect', { x: 88, y: 26, width: 44, height: 84, rx: 9, class: 'dev' })); g.append(s('rect', { x: 94, y: 36, width: 32, height: 62, rx: 3, class: 'devscreen' })); } },
+    { id: 'tablet', name: 'Tablet', cx: 110, cy: 192, draw: (g) => { g.append(s('rect', { x: 58, y: 152, width: 104, height: 78, rx: 9, class: 'dev' })); g.append(s('rect', { x: 66, y: 160, width: 88, height: 62, rx: 3, class: 'devscreen' })); } },
+    { id: 'laptop', name: 'Laptop', cx: 110, cy: 312, draw: (g) => { g.append(s('rect', { x: 62, y: 276, width: 96, height: 62, rx: 6, class: 'dev' })); g.append(s('rect', { x: 69, y: 283, width: 82, height: 48, rx: 2, class: 'devscreen' })); g.append(s('path', { d: 'M48,342 h124 l-10,10 h-104 z', class: 'dev' })); } },
+  ];
+  const hub = { x: 640, y: 190 };
+  const wires = {};
+  for (const d of devices) {
+    const path = s('path', { d: `M340,${d.cy} C500,${d.cy} ${hub.x - 150},${hub.y} ${hub.x},${hub.y}`, class: 'wire' });
+    svg.append(path); wires[d.id] = path;
+  }
+  for (const d of devices) {
+    const g = s('g', { id: `dev-${d.id}` }); d.draw(g); svg.append(g);
+    svg.append(s('text', { x: 190, y: d.cy - 4, class: 'ntitle' }, d.name));
+    svg.append(s('text', { x: 190, y: d.cy + 14, class: 'nsub' }, 'app + its own copy'));
+  }
+  svg.append(s('text', { x: 470, y: 40, class: 'nsub', 'text-anchor': 'middle' }, 'home Wi-Fi'));
+  const mac = s('g', { id: 'mac' });
+  mac.append(s('rect', { x: 640, y: 40, width: 340, height: 300, rx: 18, class: 'mac' }));
+  mac.append(s('text', { x: 664, y: 74, class: 'ntitle-w' }, 'Mac at home: the portal'));
+  mac.append(s('text', { x: 664, y: 94, class: 'nsub-w' }, 'starts with the computer'));
+  mac.append(s('rect', { x: 664, y: 112, width: 292, height: 50, rx: 10, fill: 'rgba(255,255,255,.12)' }));
+  mac.append(s('text', { x: 680, y: 134, class: 'ntitle-w', 'font-size': 14 }, 'Serves the app'));
+  mac.append(s('text', { x: 680, y: 152, class: 'nsub-w' }, 'open the address in any browser'));
+  mac.append(s('rect', { x: 664, y: 172, width: 292, height: 50, rx: 10, fill: 'rgba(255,255,255,.12)' }));
+  mac.append(s('text', { x: 680, y: 194, class: 'ntitle-w', 'font-size': 14 }, 'Sync'));
+  mac.append(s('text', { x: 680, y: 212, class: 'nsub-w' }, 'send what is new, get what others did'));
+  const db = s('g', { id: 'db' });
+  db.append(s('path', { d: 'M700,252 v52 a110,14 0 0 0 220,0 v-52', fill: 'rgba(255,255,255,.18)', stroke: '#CFE7E2', 'stroke-width': 1.5 }));
+  db.append(s('ellipse', { cx: 810, cy: 252, rx: 110, ry: 14, fill: 'rgba(255,255,255,.28)', stroke: '#CFE7E2', 'stroke-width': 1.5 }));
+  db.append(s('text', { x: 810, y: 292, class: 'ntitle-w', 'font-size': 14, 'text-anchor': 'middle' }, 'Shared copy'));
+  db.append(s('text', { x: 810, y: 309, class: 'nsub-w', 'text-anchor': 'middle' }, 'one SQLite file'));
+  mac.append(db);
+  svg.append(mac);
+  const step = $('#net-step'), btn = $('#net-go');
+  function travel(path, reverse, ms) {
+    return new Promise((done) => {
+      const dot = s('circle', { r: 9, class: 'packet' }); svg.append(dot);
+      const len = path.getTotalLength(), t0 = performance.now();
+      const tick = (now) => {
+        const k = Math.min(1, (now - t0) / ms), p = path.getPointAtLength((reverse ? 1 - k : k) * len);
+        dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y);
+        if (k < 1) requestAnimationFrame(tick); else { dot.remove(); done(); }
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    const ms = reduced ? 1 : 1100;
+    step.textContent = 'The tablet saves the answer in its own copy, then sends what is new.';
+    await travel(wires.tablet, false, ms);
+    db.classList.remove('pulse'); void db.getBoundingClientRect(); db.classList.add('pulse');
+    step.textContent = 'The portal adds it to the shared copy.';
+    await pause(reduced ? 1 : 600);
+    step.textContent = 'At their next sync, the phone and laptop get it.';
+    await Promise.all([travel(wires.phone, true, ms), travel(wires.laptop, true, ms)]);
+    step.textContent = 'Same answers on every device. Levels are worked out from them, so every device shows the same levels.';
+    btn.disabled = false;
+  });
+}
+
+/* ---------- Layers ---------- */
+{
+  const layers = [
+    { nm: 'Screens', sub: 'Flutter', mods: ['Today', 'Workout', 'Map', 'Skill', 'Game', 'Me'], more: 'lib/features: what the child sees and taps. Web, Android and iOS from one code base.' },
+    { nm: 'State', sub: 'Riverpod', mods: ['learner', 'standings', 'workout plan', 'sync'], more: 'lib/app/providers.dart: joins the screens to the rules and the data, and syncs every minute.' },
+    { nm: 'Rules', sub: 'pure Dart', core: true, mods: ['curriculum', 'path', 'mastery', 'workout', 'session', `${Object.keys(D.templates).length} question families`, 'named mistakes'], more: 'lib/domain: what to practise, how levels move, how questions are made. Same seed, same question on every device. Most of the tests are here.' },
+    { nm: 'Data', sub: 'Drift + SQLite', mods: ['learners', 'sessions', 'attempts'], more: 'lib/data: answers are stored, never levels. In the browser, SQLite runs as WebAssembly in the browser\'s storage.' },
+    { nm: 'Portal', sub: 'Python, no add-ons', mods: ['serves the app', '/api/sync', 'shared SQLite copy'], more: 'tool/serve_web.py on the Mac. Starts with the computer; make commands to manage it.' },
+  ];
+  const el = $('#layers');
+  for (const l of layers) {
+    const b = h('button', { class: `layer${l.core ? ' core' : ''}`, type: 'button', 'aria-expanded': 'false' },
+      h('span', { class: 'nm' }, l.nm, h('small', null, l.sub)), h('span', { class: 'mods' }, ...l.mods.map((m) => h('span', null, m))), h('span', { class: 'more' }, l.more));
+    b.addEventListener('click', () => b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true')));
+    el.append(b);
+  }
+}
+
+/* ---------- Pipeline ---------- */
+{
+  const chapters = D.boards.reduce((n, b) => n + b.grades.reduce((m, g) => m + g.books.reduce((k, bk) => k + bk.chapters.length, 0), 0), 0);
+  const steps = [
+    [String(chapters), 'Chapters', 'Imported from the textbooks\' tables of contents. Grades 1 to 10 and NIOS A to C.'],
+    [String(Object.keys(SK).length), 'Topics', 'Written from the textbook pages, each with a target level and what it builds on.'],
+    [String(Object.keys(D.templates).length), 'Question families', 'Fresh questions for every level of every topic, with the mistakes children make.'],
+    ['300', 'Seeds checked', 'Every family, every level: right answers check out, and at least 8 different questions.'],
+    [String(Object.keys(D.errors).length - 1), 'Named mistakes', 'Each wrong choice maps to one, with a tip.'],
+  ];
+  $('#pipe').replaceChildren(...steps.map(([n, t, d]) => h('li', null, h('div', { class: 'big' }, n), h('div', { class: 't' }, t), h('div', { class: 'd' }, d))));
+}
+})();
+</script>
+</body>
+</html>

@@ -6,6 +6,536 @@
   "source": "Chapter lists from the kal-imbamaai corpus (book tables of contents), imported 2026-12-01.",
   "grades": [
     {
+      "grade": 1,
+      "label": "Grade 1",
+      "books": [
+        {
+          "term": 1,
+          "label": "Term I",
+          "chapters": [
+            {
+              "id": "tn.g1.t1.geometry",
+              "number": 1,
+              "title": "Geometry"
+            },
+            {
+              "id": "tn.g1.t1.numbers",
+              "number": 2,
+              "title": "Numbers"
+            },
+            {
+              "id": "tn.g1.t1.patterns",
+              "number": 3,
+              "title": "Patterns"
+            },
+            {
+              "id": "tn.g1.t1.information-processing",
+              "number": 4,
+              "title": "Information Processing"
+            }
+          ]
+        },
+        {
+          "term": 2,
+          "label": "Term II",
+          "chapters": [
+            {
+              "id": "tn.g1.t2.geometry",
+              "number": 1,
+              "title": "Geometry"
+            },
+            {
+              "id": "tn.g1.t2.numbers",
+              "number": 2,
+              "title": "Numbers"
+            },
+            {
+              "id": "tn.g1.t2.patterns",
+              "number": 3,
+              "title": "Patterns"
+            },
+            {
+              "id": "tn.g1.t2.measurements",
+              "number": 4,
+              "title": "Measurements"
+            }
+          ]
+        },
+        {
+          "term": 3,
+          "label": "Term III",
+          "chapters": [
+            {
+              "id": "tn.g1.t3.geometry",
+              "number": 1,
+              "title": "Geometry"
+            },
+            {
+              "id": "tn.g1.t3.numbers",
+              "number": 2,
+              "title": "Numbers"
+            },
+            {
+              "id": "tn.g1.t3.money",
+              "number": 3,
+              "title": "Money"
+            },
+            {
+              "id": "tn.g1.t3.time",
+              "number": 4,
+              "title": "Time"
+            },
+            {
+              "id": "tn.g1.t3.information-processing",
+              "number": 5,
+              "title": "Information Processing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": 2,
+      "label": "Grade 2",
+      "books": [
+        {
+          "term": 1,
+          "label": "Term I",
+          "chapters": [
+            {
+              "id": "tn.g2.t1.geometry",
+              "number": 1,
+              "title": "Geometry"
+            },
+            {
+              "id": "tn.g2.t1.numbers",
+              "number": 2,
+              "title": "Numbers"
+            },
+            {
+              "id": "tn.g2.t1.patterns",
+              "number": 3,
+              "title": "Patterns"
+            },
+            {
+              "id": "tn.g2.t1.measurement",
+              "number": 4,
+              "title": "Measurement"
+            },
+            {
+              "id": "tn.g2.t1.time",
+              "number": 5,
+              "title": "Time"
+            },
+            {
+              "id": "tn.g2.t1.information-processing",
+              "number": 6,
+              "title": "Information Processing"
+            }
+          ]
+        },
+        {
+          "term": 2,
+          "label": "Term II",
+          "chapters": [
+            {
+              "id": "tn.g2.t2.geometry",
+              "number": 1,
+              "title": "Geometry"
+            },
+            {
+              "id": "tn.g2.t2.numbers",
+              "number": 2,
+              "title": "Numbers"
+            },
+            {
+              "id": "tn.g2.t2.patterns",
+              "number": 3,
+              "title": "Patterns"
+            }
+          ]
+        },
+        {
+          "term": 3,
+          "label": "Term III",
+          "chapters": [
+            {
+              "id": "tn.g2.t3.numbers",
+              "number": 1,
+              "title": "Numbers"
+            },
+            {
+              "id": "tn.g2.t3.patterns",
+              "number": 2,
+              "title": "Patterns"
+            },
+            {
+              "id": "tn.g2.t3.measurement",
+              "number": 3,
+              "title": "Measurement"
+            },
+            {
+              "id": "tn.g2.t3.money",
+              "number": 4,
+              "title": "Money"
+            },
+            {
+              "id": "tn.g2.t3.time",
+              "number": 5,
+              "title": "Time"
+            },
+            {
+              "id": "tn.g2.t3.information-processing",
+              "number": 6,
+              "title": "Information Processing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": 3,
+      "label": "Grade 3",
+      "books": [
+        {
+          "term": 1,
+          "label": "Term I",
+          "chapters": [
+            {
+              "id": "tn.g3.t1.geometry",
+              "number": 1,
+              "title": "Geometry"
+            },
+            {
+              "id": "tn.g3.t1.numbers",
+              "number": 2,
+              "title": "Numbers"
+            },
+            {
+              "id": "tn.g3.t1.patterns",
+              "number": 3,
+              "title": "Patterns"
+            },
+            {
+              "id": "tn.g3.t1.measurements",
+              "number": 4,
+              "title": "Measurements"
+            },
+            {
+              "id": "tn.g3.t1.time",
+              "number": 5,
+              "title": "Time"
+            },
+            {
+              "id": "tn.g3.t1.information-processing",
+              "number": 6,
+              "title": "Information Processing"
+            }
+          ]
+        },
+        {
+          "term": 2,
+          "label": "Term II",
+          "chapters": [
+            {
+              "id": "tn.g3.t2.numbers",
+              "number": 1,
+              "title": "Numbers"
+            },
+            {
+              "id": "tn.g3.t2.patterns",
+              "number": 2,
+              "title": "Patterns"
+            },
+            {
+              "id": "tn.g3.t2.measurements",
+              "number": 3,
+              "title": "Measurements"
+            },
+            {
+              "id": "tn.g3.t2.time",
+              "number": 4,
+              "title": "Time"
+            },
+            {
+              "id": "tn.g3.t2.information-processing",
+              "number": 5,
+              "title": "Information Processing"
+            }
+          ]
+        },
+        {
+          "term": 3,
+          "label": "Term III",
+          "chapters": [
+            {
+              "id": "tn.g3.t3.geometry",
+              "number": 1,
+              "title": "Geometry"
+            },
+            {
+              "id": "tn.g3.t3.numbers",
+              "number": 2,
+              "title": "Numbers"
+            },
+            {
+              "id": "tn.g3.t3.patterns",
+              "number": 3,
+              "title": "Patterns"
+            },
+            {
+              "id": "tn.g3.t3.measurements",
+              "number": 4,
+              "title": "Measurements"
+            },
+            {
+              "id": "tn.g3.t3.money",
+              "number": 5,
+              "title": "Money"
+            },
+            {
+              "id": "tn.g3.t3.time",
+              "number": 6,
+              "title": "Time"
+            },
+            {
+              "id": "tn.g3.t3.information-processing",
+              "number": 7,
+              "title": "Information Processing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": 4,
+      "label": "Grade 4",
+      "books": [
+        {
+          "term": 1,
+          "label": "Term I",
+          "chapters": [
+            {
+              "id": "tn.g4.t1.geometry",
+              "number": 1,
+              "title": "Geometry"
+            },
+            {
+              "id": "tn.g4.t1.numbers",
+              "number": 2,
+              "title": "Numbers"
+            },
+            {
+              "id": "tn.g4.t1.patterns",
+              "number": 3,
+              "title": "Patterns"
+            },
+            {
+              "id": "tn.g4.t1.measurements",
+              "number": 4,
+              "title": "Measurements"
+            },
+            {
+              "id": "tn.g4.t1.time",
+              "number": 5,
+              "title": "Time"
+            },
+            {
+              "id": "tn.g4.t1.information-processing",
+              "number": 6,
+              "title": "Information Processing"
+            }
+          ]
+        },
+        {
+          "term": 2,
+          "label": "Term II",
+          "chapters": [
+            {
+              "id": "tn.g4.t2.geometry",
+              "number": 1,
+              "title": "Geometry"
+            },
+            {
+              "id": "tn.g4.t2.numbers",
+              "number": 2,
+              "title": "Numbers"
+            },
+            {
+              "id": "tn.g4.t2.patterns",
+              "number": 3,
+              "title": "Patterns"
+            },
+            {
+              "id": "tn.g4.t2.measurements",
+              "number": 4,
+              "title": "Measurements"
+            },
+            {
+              "id": "tn.g4.t2.fraction",
+              "number": 5,
+              "title": "Fraction"
+            },
+            {
+              "id": "tn.g4.t2.information-processing",
+              "number": 6,
+              "title": "Information Processing"
+            }
+          ]
+        },
+        {
+          "term": 3,
+          "label": "Term III",
+          "chapters": [
+            {
+              "id": "tn.g4.t3.geometry",
+              "number": 1,
+              "title": "Geometry"
+            },
+            {
+              "id": "tn.g4.t3.numbers",
+              "number": 2,
+              "title": "Numbers"
+            },
+            {
+              "id": "tn.g4.t3.measurements",
+              "number": 3,
+              "title": "Measurements"
+            },
+            {
+              "id": "tn.g4.t3.time",
+              "number": 4,
+              "title": "Time"
+            },
+            {
+              "id": "tn.g4.t3.money",
+              "number": 5,
+              "title": "Money"
+            },
+            {
+              "id": "tn.g4.t3.fraction",
+              "number": 6,
+              "title": "Fraction"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": 5,
+      "label": "Grade 5",
+      "books": [
+        {
+          "term": 1,
+          "label": "Term I",
+          "chapters": [
+            {
+              "id": "tn.g5.t1.geometry",
+              "number": 1,
+              "title": "Geometry"
+            },
+            {
+              "id": "tn.g5.t1.numbers",
+              "number": 2,
+              "title": "Numbers"
+            },
+            {
+              "id": "tn.g5.t1.patterns",
+              "number": 3,
+              "title": "Patterns"
+            },
+            {
+              "id": "tn.g5.t1.measurements",
+              "number": 4,
+              "title": "Measurements"
+            },
+            {
+              "id": "tn.g5.t1.time",
+              "number": 5,
+              "title": "Time"
+            },
+            {
+              "id": "tn.g5.t1.information-processing",
+              "number": 6,
+              "title": "Information Processing"
+            }
+          ]
+        },
+        {
+          "term": 2,
+          "label": "Term II",
+          "chapters": [
+            {
+              "id": "tn.g5.t2.geometry",
+              "number": 1,
+              "title": "Geometry"
+            },
+            {
+              "id": "tn.g5.t2.numbers",
+              "number": 2,
+              "title": "Numbers"
+            },
+            {
+              "id": "tn.g5.t2.patterns",
+              "number": 3,
+              "title": "Patterns"
+            },
+            {
+              "id": "tn.g5.t2.measurements",
+              "number": 4,
+              "title": "Measurements"
+            },
+            {
+              "id": "tn.g5.t2.fractions-and-interconcept",
+              "number": 5,
+              "title": "Fractions and Interconcept"
+            },
+            {
+              "id": "tn.g5.t2.information-processing",
+              "number": 6,
+              "title": "Information Processing"
+            }
+          ]
+        },
+        {
+          "term": 3,
+          "label": "Term III",
+          "chapters": [
+            {
+              "id": "tn.g5.t3.geometry",
+              "number": 1,
+              "title": "Geometry"
+            },
+            {
+              "id": "tn.g5.t3.numbers",
+              "number": 2,
+              "title": "Numbers"
+            },
+            {
+              "id": "tn.g5.t3.measurements",
+              "number": 3,
+              "title": "Measurements"
+            },
+            {
+              "id": "tn.g5.t3.algebra",
+              "number": 4,
+              "title": "Algebra"
+            },
+            {
+              "id": "tn.g5.t3.money",
+              "number": 5,
+              "title": "Money"
+            },
+            {
+              "id": "tn.g5.t3.fractions",
+              "number": 6,
+              "title": "Fractions"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "grade": 6,
       "label": "Grade 6",
       "books": [

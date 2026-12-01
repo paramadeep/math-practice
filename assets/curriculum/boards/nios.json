@@ -6,6 +6,100 @@
   "source": "Chapter lists from the kal-imbamaai corpus (book tables of contents), imported 2026-12-01.",
   "grades": [
     {
+      "grade": 3,
+      "label": "Level A (Class 3 level)",
+      "books": [
+        {
+          "term": 0,
+          "label": "Full course",
+          "chapters": [
+            {
+              "id": "nios.a.reading-understanding-forming-and-writing-numbers",
+              "number": 1,
+              "title": "Reading, Understanding, Forming and Writing Numbers"
+            },
+            {
+              "id": "nios.a.addition-and-subtraction-of-numbers",
+              "number": 2,
+              "title": "Addition and Subtraction of Numbers"
+            },
+            {
+              "id": "nios.a.multiplication",
+              "number": 3,
+              "title": "Multiplication"
+            },
+            {
+              "id": "nios.a.division",
+              "number": 4,
+              "title": "Division"
+            },
+            {
+              "id": "nios.a.fraction",
+              "number": 5,
+              "title": "Fraction"
+            },
+            {
+              "id": "nios.a.measurement",
+              "number": 6,
+              "title": "Measurement"
+            },
+            {
+              "id": "nios.a.geometrical-figures",
+              "number": 7,
+              "title": "Geometrical Figures"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": 5,
+      "label": "Level B (Class 5 level)",
+      "books": [
+        {
+          "term": 0,
+          "label": "Full course",
+          "chapters": [
+            {
+              "id": "nios.b.numbers",
+              "number": 1,
+              "title": "Numbers"
+            },
+            {
+              "id": "nios.b.addition-subtraction-multiplication-and-division",
+              "number": 2,
+              "title": "Addition, Subtraction, Multiplication and Division"
+            },
+            {
+              "id": "nios.b.fractions",
+              "number": 3,
+              "title": "Fractions"
+            },
+            {
+              "id": "nios.b.decimals",
+              "number": 4,
+              "title": "Decimals"
+            },
+            {
+              "id": "nios.b.perimeter-area-and-volume",
+              "number": 5,
+              "title": "Perimeter, Area and Volume"
+            },
+            {
+              "id": "nios.b.geometry",
+              "number": 6,
+              "title": "Geometry"
+            },
+            {
+              "id": "nios.b.data-handling",
+              "number": 7,
+              "title": "Data Handling"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "grade": 8,
       "label": "Level C (Class 8 level)",
       "books": [

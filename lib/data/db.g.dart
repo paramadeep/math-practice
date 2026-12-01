@@ -54,6 +54,17 @@ class $LearnersTable extends Learners
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _dailyMinutesMeta = const VerificationMeta(
+    'dailyMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> dailyMinutes = GeneratedColumn<int>(
+    'daily_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -94,6 +105,7 @@ class $LearnersTable extends Learners
     board,
     grade,
     term,
+    dailyMinutes,
     createdAt,
     updatedAt,
     deletedAt,
@@ -147,6 +159,15 @@ class $LearnersTable extends Learners
     } else if (isInserting) {
       context.missing(_termMeta);
     }
+    if (data.containsKey('daily_minutes')) {
+      context.handle(
+        _dailyMinutesMeta,
+        dailyMinutes.isAcceptableOrUnknown(
+          data['daily_minutes']!,
+          _dailyMinutesMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -198,6 +219,10 @@ class $LearnersTable extends Learners
         DriftSqlType.int,
         data['${effectivePrefix}term'],
       )!,
+      dailyMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}daily_minutes'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
@@ -227,6 +252,9 @@ class LearnerRow extends DataClass implements Insertable<LearnerRow> {
 
   /// 1..3 for term books, 0 for a full-year book.
   final int term;
+
+  /// Daily practice goal in minutes; null = 60. (Schema 2.)
+  final int? dailyMinutes;
   final int createdAt;
   final int updatedAt;
   final int? deletedAt;
@@ -236,6 +264,7 @@ class LearnerRow extends DataClass implements Insertable<LearnerRow> {
     required this.board,
     required this.grade,
     required this.term,
+    this.dailyMinutes,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
@@ -248,6 +277,9 @@ class LearnerRow extends DataClass implements Insertable<LearnerRow> {
     map['board'] = Variable<String>(board);
     map['grade'] = Variable<int>(grade);
     map['term'] = Variable<int>(term);
+    if (!nullToAbsent || dailyMinutes != null) {
+      map['daily_minutes'] = Variable<int>(dailyMinutes);
+    }
     map['created_at'] = Variable<int>(createdAt);
     map['updated_at'] = Variable<int>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
@@ -263,6 +295,9 @@ class LearnerRow extends DataClass implements Insertable<LearnerRow> {
       board: Value(board),
       grade: Value(grade),
       term: Value(term),
+      dailyMinutes: dailyMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dailyMinutes),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
@@ -282,6 +317,7 @@ class LearnerRow extends DataClass implements Insertable<LearnerRow> {
       board: serializer.fromJson<String>(json['board']),
       grade: serializer.fromJson<int>(json['grade']),
       term: serializer.fromJson<int>(json['term']),
+      dailyMinutes: serializer.fromJson<int?>(json['dailyMinutes']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
       deletedAt: serializer.fromJson<int?>(json['deletedAt']),
@@ -296,6 +332,7 @@ class LearnerRow extends DataClass implements Insertable<LearnerRow> {
       'board': serializer.toJson<String>(board),
       'grade': serializer.toJson<int>(grade),
       'term': serializer.toJson<int>(term),
+      'dailyMinutes': serializer.toJson<int?>(dailyMinutes),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
       'deletedAt': serializer.toJson<int?>(deletedAt),
@@ -308,6 +345,7 @@ class LearnerRow extends DataClass implements Insertable<LearnerRow> {
     String? board,
     int? grade,
     int? term,
+    Value<int?> dailyMinutes = const Value.absent(),
     int? createdAt,
     int? updatedAt,
     Value<int?> deletedAt = const Value.absent(),
@@ -317,6 +355,7 @@ class LearnerRow extends DataClass implements Insertable<LearnerRow> {
     board: board ?? this.board,
     grade: grade ?? this.grade,
     term: term ?? this.term,
+    dailyMinutes: dailyMinutes.present ? dailyMinutes.value : this.dailyMinutes,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -328,6 +367,9 @@ class LearnerRow extends DataClass implements Insertable<LearnerRow> {
       board: data.board.present ? data.board.value : this.board,
       grade: data.grade.present ? data.grade.value : this.grade,
       term: data.term.present ? data.term.value : this.term,
+      dailyMinutes: data.dailyMinutes.present
+          ? data.dailyMinutes.value
+          : this.dailyMinutes,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
@@ -342,6 +384,7 @@ class LearnerRow extends DataClass implements Insertable<LearnerRow> {
           ..write('board: $board, ')
           ..write('grade: $grade, ')
           ..write('term: $term, ')
+          ..write('dailyMinutes: $dailyMinutes, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt')
@@ -356,6 +399,7 @@ class LearnerRow extends DataClass implements Insertable<LearnerRow> {
     board,
     grade,
     term,
+    dailyMinutes,
     createdAt,
     updatedAt,
     deletedAt,
@@ -369,6 +413,7 @@ class LearnerRow extends DataClass implements Insertable<LearnerRow> {
           other.board == this.board &&
           other.grade == this.grade &&
           other.term == this.term &&
+          other.dailyMinutes == this.dailyMinutes &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt);
@@ -380,6 +425,7 @@ class LearnersCompanion extends UpdateCompanion<LearnerRow> {
   final Value<String> board;
   final Value<int> grade;
   final Value<int> term;
+  final Value<int?> dailyMinutes;
   final Value<int> createdAt;
   final Value<int> updatedAt;
   final Value<int?> deletedAt;
@@ -390,6 +436,7 @@ class LearnersCompanion extends UpdateCompanion<LearnerRow> {
     this.board = const Value.absent(),
     this.grade = const Value.absent(),
     this.term = const Value.absent(),
+    this.dailyMinutes = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -401,6 +448,7 @@ class LearnersCompanion extends UpdateCompanion<LearnerRow> {
     required String board,
     required int grade,
     required int term,
+    this.dailyMinutes = const Value.absent(),
     required int createdAt,
     required int updatedAt,
     this.deletedAt = const Value.absent(),
@@ -418,6 +466,7 @@ class LearnersCompanion extends UpdateCompanion<LearnerRow> {
     Expression<String>? board,
     Expression<int>? grade,
     Expression<int>? term,
+    Expression<int>? dailyMinutes,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
     Expression<int>? deletedAt,
@@ -429,6 +478,7 @@ class LearnersCompanion extends UpdateCompanion<LearnerRow> {
       if (board != null) 'board': board,
       if (grade != null) 'grade': grade,
       if (term != null) 'term': term,
+      if (dailyMinutes != null) 'daily_minutes': dailyMinutes,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -442,6 +492,7 @@ class LearnersCompanion extends UpdateCompanion<LearnerRow> {
     Value<String>? board,
     Value<int>? grade,
     Value<int>? term,
+    Value<int?>? dailyMinutes,
     Value<int>? createdAt,
     Value<int>? updatedAt,
     Value<int?>? deletedAt,
@@ -453,6 +504,7 @@ class LearnersCompanion extends UpdateCompanion<LearnerRow> {
       board: board ?? this.board,
       grade: grade ?? this.grade,
       term: term ?? this.term,
+      dailyMinutes: dailyMinutes ?? this.dailyMinutes,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -478,6 +530,9 @@ class LearnersCompanion extends UpdateCompanion<LearnerRow> {
     if (term.present) {
       map['term'] = Variable<int>(term.value);
     }
+    if (dailyMinutes.present) {
+      map['daily_minutes'] = Variable<int>(dailyMinutes.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
@@ -501,6 +556,7 @@ class LearnersCompanion extends UpdateCompanion<LearnerRow> {
           ..write('board: $board, ')
           ..write('grade: $grade, ')
           ..write('term: $term, ')
+          ..write('dailyMinutes: $dailyMinutes, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -1132,6 +1188,15 @@ class $AttemptsTable extends Attempts
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _promptMeta = const VerificationMeta('prompt');
+  @override
+  late final GeneratedColumn<String> prompt = GeneratedColumn<String>(
+    'prompt',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _errorKindMeta = const VerificationMeta(
     'errorKind',
   );
@@ -1175,6 +1240,7 @@ class $AttemptsTable extends Attempts
     ms,
     expectedMs,
     answer,
+    prompt,
     errorKind,
     at,
     deviceId,
@@ -1265,6 +1331,12 @@ class $AttemptsTable extends Attempts
     } else if (isInserting) {
       context.missing(_answerMeta);
     }
+    if (data.containsKey('prompt')) {
+      context.handle(
+        _promptMeta,
+        prompt.isAcceptableOrUnknown(data['prompt']!, _promptMeta),
+      );
+    }
     if (data.containsKey('error_kind')) {
       context.handle(
         _errorKindMeta,
@@ -1333,6 +1405,10 @@ class $AttemptsTable extends Attempts
         DriftSqlType.string,
         data['${effectivePrefix}answer'],
       )!,
+      prompt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}prompt'],
+      ),
       errorKind: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}error_kind'],
@@ -1367,6 +1443,9 @@ class AttemptRow extends DataClass implements Insertable<AttemptRow> {
 
   /// What the student typed or picked.
   final String answer;
+
+  /// The question as shown (prompt markup). Null before schema 2.
+  final String? prompt;
   final String? errorKind;
   final int at;
   final String deviceId;
@@ -1381,6 +1460,7 @@ class AttemptRow extends DataClass implements Insertable<AttemptRow> {
     required this.ms,
     required this.expectedMs,
     required this.answer,
+    this.prompt,
     this.errorKind,
     required this.at,
     required this.deviceId,
@@ -1398,6 +1478,9 @@ class AttemptRow extends DataClass implements Insertable<AttemptRow> {
     map['ms'] = Variable<int>(ms);
     map['expected_ms'] = Variable<int>(expectedMs);
     map['answer'] = Variable<String>(answer);
+    if (!nullToAbsent || prompt != null) {
+      map['prompt'] = Variable<String>(prompt);
+    }
     if (!nullToAbsent || errorKind != null) {
       map['error_kind'] = Variable<String>(errorKind);
     }
@@ -1418,6 +1501,9 @@ class AttemptRow extends DataClass implements Insertable<AttemptRow> {
       ms: Value(ms),
       expectedMs: Value(expectedMs),
       answer: Value(answer),
+      prompt: prompt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(prompt),
       errorKind: errorKind == null && nullToAbsent
           ? const Value.absent()
           : Value(errorKind),
@@ -1442,6 +1528,7 @@ class AttemptRow extends DataClass implements Insertable<AttemptRow> {
       ms: serializer.fromJson<int>(json['ms']),
       expectedMs: serializer.fromJson<int>(json['expectedMs']),
       answer: serializer.fromJson<String>(json['answer']),
+      prompt: serializer.fromJson<String?>(json['prompt']),
       errorKind: serializer.fromJson<String?>(json['errorKind']),
       at: serializer.fromJson<int>(json['at']),
       deviceId: serializer.fromJson<String>(json['deviceId']),
@@ -1461,6 +1548,7 @@ class AttemptRow extends DataClass implements Insertable<AttemptRow> {
       'ms': serializer.toJson<int>(ms),
       'expectedMs': serializer.toJson<int>(expectedMs),
       'answer': serializer.toJson<String>(answer),
+      'prompt': serializer.toJson<String?>(prompt),
       'errorKind': serializer.toJson<String?>(errorKind),
       'at': serializer.toJson<int>(at),
       'deviceId': serializer.toJson<String>(deviceId),
@@ -1478,6 +1566,7 @@ class AttemptRow extends DataClass implements Insertable<AttemptRow> {
     int? ms,
     int? expectedMs,
     String? answer,
+    Value<String?> prompt = const Value.absent(),
     Value<String?> errorKind = const Value.absent(),
     int? at,
     String? deviceId,
@@ -1492,6 +1581,7 @@ class AttemptRow extends DataClass implements Insertable<AttemptRow> {
     ms: ms ?? this.ms,
     expectedMs: expectedMs ?? this.expectedMs,
     answer: answer ?? this.answer,
+    prompt: prompt.present ? prompt.value : this.prompt,
     errorKind: errorKind.present ? errorKind.value : this.errorKind,
     at: at ?? this.at,
     deviceId: deviceId ?? this.deviceId,
@@ -1512,6 +1602,7 @@ class AttemptRow extends DataClass implements Insertable<AttemptRow> {
           ? data.expectedMs.value
           : this.expectedMs,
       answer: data.answer.present ? data.answer.value : this.answer,
+      prompt: data.prompt.present ? data.prompt.value : this.prompt,
       errorKind: data.errorKind.present ? data.errorKind.value : this.errorKind,
       at: data.at.present ? data.at.value : this.at,
       deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
@@ -1531,6 +1622,7 @@ class AttemptRow extends DataClass implements Insertable<AttemptRow> {
           ..write('ms: $ms, ')
           ..write('expectedMs: $expectedMs, ')
           ..write('answer: $answer, ')
+          ..write('prompt: $prompt, ')
           ..write('errorKind: $errorKind, ')
           ..write('at: $at, ')
           ..write('deviceId: $deviceId')
@@ -1550,6 +1642,7 @@ class AttemptRow extends DataClass implements Insertable<AttemptRow> {
     ms,
     expectedMs,
     answer,
+    prompt,
     errorKind,
     at,
     deviceId,
@@ -1568,6 +1661,7 @@ class AttemptRow extends DataClass implements Insertable<AttemptRow> {
           other.ms == this.ms &&
           other.expectedMs == this.expectedMs &&
           other.answer == this.answer &&
+          other.prompt == this.prompt &&
           other.errorKind == this.errorKind &&
           other.at == this.at &&
           other.deviceId == this.deviceId);
@@ -1584,6 +1678,7 @@ class AttemptsCompanion extends UpdateCompanion<AttemptRow> {
   final Value<int> ms;
   final Value<int> expectedMs;
   final Value<String> answer;
+  final Value<String?> prompt;
   final Value<String?> errorKind;
   final Value<int> at;
   final Value<String> deviceId;
@@ -1599,6 +1694,7 @@ class AttemptsCompanion extends UpdateCompanion<AttemptRow> {
     this.ms = const Value.absent(),
     this.expectedMs = const Value.absent(),
     this.answer = const Value.absent(),
+    this.prompt = const Value.absent(),
     this.errorKind = const Value.absent(),
     this.at = const Value.absent(),
     this.deviceId = const Value.absent(),
@@ -1615,6 +1711,7 @@ class AttemptsCompanion extends UpdateCompanion<AttemptRow> {
     required int ms,
     required int expectedMs,
     required String answer,
+    this.prompt = const Value.absent(),
     this.errorKind = const Value.absent(),
     required int at,
     required String deviceId,
@@ -1642,6 +1739,7 @@ class AttemptsCompanion extends UpdateCompanion<AttemptRow> {
     Expression<int>? ms,
     Expression<int>? expectedMs,
     Expression<String>? answer,
+    Expression<String>? prompt,
     Expression<String>? errorKind,
     Expression<int>? at,
     Expression<String>? deviceId,
@@ -1658,6 +1756,7 @@ class AttemptsCompanion extends UpdateCompanion<AttemptRow> {
       if (ms != null) 'ms': ms,
       if (expectedMs != null) 'expected_ms': expectedMs,
       if (answer != null) 'answer': answer,
+      if (prompt != null) 'prompt': prompt,
       if (errorKind != null) 'error_kind': errorKind,
       if (at != null) 'at': at,
       if (deviceId != null) 'device_id': deviceId,
@@ -1676,6 +1775,7 @@ class AttemptsCompanion extends UpdateCompanion<AttemptRow> {
     Value<int>? ms,
     Value<int>? expectedMs,
     Value<String>? answer,
+    Value<String?>? prompt,
     Value<String?>? errorKind,
     Value<int>? at,
     Value<String>? deviceId,
@@ -1692,6 +1792,7 @@ class AttemptsCompanion extends UpdateCompanion<AttemptRow> {
       ms: ms ?? this.ms,
       expectedMs: expectedMs ?? this.expectedMs,
       answer: answer ?? this.answer,
+      prompt: prompt ?? this.prompt,
       errorKind: errorKind ?? this.errorKind,
       at: at ?? this.at,
       deviceId: deviceId ?? this.deviceId,
@@ -1732,6 +1833,9 @@ class AttemptsCompanion extends UpdateCompanion<AttemptRow> {
     if (answer.present) {
       map['answer'] = Variable<String>(answer.value);
     }
+    if (prompt.present) {
+      map['prompt'] = Variable<String>(prompt.value);
+    }
     if (errorKind.present) {
       map['error_kind'] = Variable<String>(errorKind.value);
     }
@@ -1760,6 +1864,7 @@ class AttemptsCompanion extends UpdateCompanion<AttemptRow> {
           ..write('ms: $ms, ')
           ..write('expectedMs: $expectedMs, ')
           ..write('answer: $answer, ')
+          ..write('prompt: $prompt, ')
           ..write('errorKind: $errorKind, ')
           ..write('at: $at, ')
           ..write('deviceId: $deviceId, ')
@@ -2004,6 +2109,7 @@ typedef $$LearnersTableCreateCompanionBuilder = LearnersCompanion Function({
   required String board,
   required int grade,
   required int term,
+  Value<int?> dailyMinutes,
   required int createdAt,
   required int updatedAt,
   Value<int?> deletedAt,
@@ -2015,6 +2121,7 @@ typedef $$LearnersTableUpdateCompanionBuilder = LearnersCompanion Function({
   Value<String> board,
   Value<int> grade,
   Value<int> term,
+  Value<int?> dailyMinutes,
   Value<int> createdAt,
   Value<int> updatedAt,
   Value<int?> deletedAt,
@@ -2051,6 +2158,11 @@ class $$LearnersTableFilterComposer extends Composer<_$AppDb, $LearnersTable> {
 
   ColumnFilters<int> get term => $composableBuilder(
     column: $table.term,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get dailyMinutes => $composableBuilder(
+    column: $table.dailyMinutes,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2104,6 +2216,11 @@ class $$LearnersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get dailyMinutes => $composableBuilder(
+    column: $table.dailyMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -2143,6 +2260,11 @@ class $$LearnersTableAnnotationComposer
 
   GeneratedColumn<int> get term =>
       $composableBuilder(column: $table.term, builder: (column) => column);
+
+  GeneratedColumn<int> get dailyMinutes => $composableBuilder(
+    column: $table.dailyMinutes,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -2187,6 +2309,7 @@ class $$LearnersTableTableManager
                 Value<String> board = const Value.absent(),
                 Value<int> grade = const Value.absent(),
                 Value<int> term = const Value.absent(),
+                Value<int?> dailyMinutes = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
                 Value<int?> deletedAt = const Value.absent(),
@@ -2197,6 +2320,7 @@ class $$LearnersTableTableManager
                 board: board,
                 grade: grade,
                 term: term,
+                dailyMinutes: dailyMinutes,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -2209,6 +2333,7 @@ class $$LearnersTableTableManager
                 required String board,
                 required int grade,
                 required int term,
+                Value<int?> dailyMinutes = const Value.absent(),
                 required int createdAt,
                 required int updatedAt,
                 Value<int?> deletedAt = const Value.absent(),
@@ -2219,6 +2344,7 @@ class $$LearnersTableTableManager
                 board: board,
                 grade: grade,
                 term: term,
+                dailyMinutes: dailyMinutes,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -2523,6 +2649,7 @@ typedef $$AttemptsTableCreateCompanionBuilder = AttemptsCompanion Function({
   required int ms,
   required int expectedMs,
   required String answer,
+  Value<String?> prompt,
   Value<String?> errorKind,
   required int at,
   required String deviceId,
@@ -2539,6 +2666,7 @@ typedef $$AttemptsTableUpdateCompanionBuilder = AttemptsCompanion Function({
   Value<int> ms,
   Value<int> expectedMs,
   Value<String> answer,
+  Value<String?> prompt,
   Value<String?> errorKind,
   Value<int> at,
   Value<String> deviceId,
@@ -2600,6 +2728,11 @@ class $$AttemptsTableFilterComposer extends Composer<_$AppDb, $AttemptsTable> {
 
   ColumnFilters<String> get answer => $composableBuilder(
     column: $table.answer,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get prompt => $composableBuilder(
+    column: $table.prompt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2678,6 +2811,11 @@ class $$AttemptsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get prompt => $composableBuilder(
+    column: $table.prompt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get errorKind => $composableBuilder(
     column: $table.errorKind,
     builder: (column) => ColumnOrderings(column),
@@ -2737,6 +2875,9 @@ class $$AttemptsTableAnnotationComposer
   GeneratedColumn<String> get answer =>
       $composableBuilder(column: $table.answer, builder: (column) => column);
 
+  GeneratedColumn<String> get prompt =>
+      $composableBuilder(column: $table.prompt, builder: (column) => column);
+
   GeneratedColumn<String> get errorKind =>
       $composableBuilder(column: $table.errorKind, builder: (column) => column);
 
@@ -2785,6 +2926,7 @@ class $$AttemptsTableTableManager
                 Value<int> ms = const Value.absent(),
                 Value<int> expectedMs = const Value.absent(),
                 Value<String> answer = const Value.absent(),
+                Value<String?> prompt = const Value.absent(),
                 Value<String?> errorKind = const Value.absent(),
                 Value<int> at = const Value.absent(),
                 Value<String> deviceId = const Value.absent(),
@@ -2800,6 +2942,7 @@ class $$AttemptsTableTableManager
                 ms: ms,
                 expectedMs: expectedMs,
                 answer: answer,
+                prompt: prompt,
                 errorKind: errorKind,
                 at: at,
                 deviceId: deviceId,
@@ -2817,6 +2960,7 @@ class $$AttemptsTableTableManager
                 required int ms,
                 required int expectedMs,
                 required String answer,
+                Value<String?> prompt = const Value.absent(),
                 Value<String?> errorKind = const Value.absent(),
                 required int at,
                 required String deviceId,
@@ -2832,6 +2976,7 @@ class $$AttemptsTableTableManager
                 ms: ms,
                 expectedMs: expectedMs,
                 answer: answer,
+                prompt: prompt,
                 errorKind: errorKind,
                 at: at,
                 deviceId: deviceId,

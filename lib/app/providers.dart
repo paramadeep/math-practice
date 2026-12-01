@@ -1,13 +1,19 @@
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/db.dart';
 import '../data/repository.dart';
+import '../data/sync.dart';
 import '../domain/curriculum.dart';
 import '../domain/mastery.dart';
 import '../domain/path.dart';
+import '../domain/session.dart';
+import '../domain/templates/registry.dart';
+import '../domain/workout.dart';
 
 final dbProvider = Provider<AppDb>((ref) => throw UnimplementedError('dbProvider is set in main()'));
 
@@ -70,6 +76,74 @@ final recommendationsProvider = Provider<List<Recommendation>>((ref) {
   if (engine == null || learner == null) return const [];
   return engine.recommend(placeOf(learner), ref.watch(standingsProvider), DateTime.now(), limit: 3);
 });
+
+/// The next workout for the current learner, planned from where they stand.
+final workoutPlanProvider = Provider<List<WorkoutPart>>((ref) {
+  final engine = ref.watch(pathEngineProvider);
+  final learner = ref.watch(learnerProvider).value;
+  if (engine == null || learner == null) return const [];
+  return WorkoutPlanner(engine, templateById).plan(placeOf(learner), ref.watch(standingsProvider), DateTime.now());
+});
+
+/// Minutes of workouts finished today.
+final workoutMinutesTodayProvider = StreamProvider<int>((ref) {
+  final learner = ref.watch(learnerProvider).value;
+  if (learner == null) return Stream.value(0);
+  final now = DateTime.now();
+  return ref.watch(repoProvider).watchWorkoutMinutes(learner.id, DateTime(now.year, now.month, now.day));
+});
+
+/// Daily practice goal in minutes.
+int dailyGoal(LearnerRow l) => l.dailyMinutes ?? 60;
+
+/// Home sync, as the screens see it.
+class SyncState {
+  const SyncState({this.on = false, this.busy = false, this.last, this.error});
+
+  /// Opened from a home portal, so progress is shared with its other devices.
+  final bool on;
+  final bool busy;
+  final DateTime? last;
+  final String? error;
+}
+
+/// Syncs with the home portal when the app was opened from one (the Web build
+/// served by tool/serve_web.py): at start, every minute, and after sessions.
+class SyncController extends Notifier<SyncState> {
+  HomeSync? _sync;
+  Timer? _timer;
+
+  @override
+  SyncState build() {
+    ref.onDispose(() => _timer?.cancel());
+    if (kIsWeb) Future.microtask(_connect);
+    return const SyncState();
+  }
+
+  Future<void> _connect() async {
+    final sync = HomeSync(ref.read(repoProvider), Uri.base);
+    if (!await sync.available()) return;
+    _sync = sync;
+    state = const SyncState(on: true);
+    await now();
+    _timer = Timer.periodic(const Duration(minutes: 1), (_) => now());
+  }
+
+  /// Sync now. Does nothing when not opened from a home portal.
+  Future<void> now() async {
+    final sync = _sync;
+    if (sync == null) return;
+    state = SyncState(on: true, busy: true, last: state.last);
+    try {
+      await sync.run();
+      state = SyncState(on: true, last: DateTime.now());
+    } catch (_) {
+      state = SyncState(on: true, last: state.last, error: 'Could not reach the home portal. Progress is kept here and sent later.');
+    }
+  }
+}
+
+final syncProvider = NotifierProvider<SyncController, SyncState>(SyncController.new);
 
 /// Days in a row (ending today or yesterday) with at least one answer.
 final streakProvider = Provider<int>((ref) {

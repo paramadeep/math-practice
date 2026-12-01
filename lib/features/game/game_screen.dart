@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../domain/mastery.dart';
+import '../../domain/path.dart';
 import '../../ui/level_bar.dart';
 
 /// The number facts game: pick operations and difficulty, 60 seconds.
@@ -16,7 +17,8 @@ class GameScreen extends ConsumerStatefulWidget {
 }
 
 class _GameScreenState extends ConsumerState<GameScreen> {
-  final _ops = <String>{'add', 'sub', 'mul', 'div'};
+  /// Set on the first build with a learner: the facts taught so far.
+  Set<String>? _ops;
   int _level = 1;
   bool _mcq = true;
 
@@ -29,7 +31,14 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     final best = ref.watch(quickBestProvider).value ?? 0;
     final cur = ref.watch(curriculumProvider).value;
     final standings = ref.watch(standingsProvider);
+    final engine = ref.watch(pathEngineProvider);
     if (learner == null) return const Center(child: Text('Set up your profile on the Today tab first.'));
+    final place = placeOf(learner);
+    if (_ops == null && cur != null && engine != null) {
+      final taught = {for (final s in cur.foundations.skills) if (engine.taught(s, place)) s.id.split('.').last};
+      _ops = taught.isEmpty ? {'add'} : taught;
+    }
+    final ops = _ops ??= {'add', 'sub', 'mul', 'div'};
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
       children: [
@@ -46,12 +55,12 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                 for (final op in _labels.keys)
                   FilterChip(
                     label: Text(_labels[op]!),
-                    selected: _ops.contains(op),
+                    selected: ops.contains(op),
                     onSelected: (v) => setState(() {
                       if (v) {
-                        _ops.add(op);
-                      } else if (_ops.length > 1) {
-                        _ops.remove(op);
+                        ops.add(op);
+                      } else if (ops.length > 1) {
+                        ops.remove(op);
                       }
                     }),
                   ),
@@ -76,7 +85,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
               FilledButton.icon(
                 style: FilledButton.styleFrom(backgroundColor: saffron),
                 onPressed: () => context.push(
-                    '/play/quick?skills=${_labels.keys.where(_ops.contains).map((o) => 'base.facts.$o').join(',')}&level=$_level&mcq=${_mcq ? 1 : 0}'),
+                    '/play/quick?skills=${_labels.keys.where(ops.contains).map((o) => 'base.facts.$o').join(',')}&level=$_level&mcq=${_mcq ? 1 : 0}'),
                 icon: const Icon(Icons.bolt),
                 label: const Text('Start (60 s)'),
               ),
@@ -98,7 +107,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                 title: Text(s.title),
                 subtitle: Padding(
                   padding: const EdgeInsets.only(top: 6),
-                  child: LevelBar(level: (standings[s.id] ?? Standing.empty(s.id)).level, target: s.targetLevel, maxLevel: s.maxLevel, height: 8),
+                  child: LevelBar(level: (standings[s.id] ?? Standing.empty(s.id)).level, target: targetFor(s, place), maxLevel: s.maxLevel, height: 8),
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push('/skill/${s.id}'),

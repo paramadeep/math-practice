@@ -4,9 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
 import '../../app/theme.dart';
-import '../../domain/curriculum.dart';
 import '../../domain/errors.dart';
 import '../../domain/mastery.dart';
+import '../../domain/path.dart';
 import '../../domain/templates/registry.dart';
 import '../../ui/labels.dart';
 import '../../ui/level_bar.dart';
@@ -28,7 +28,10 @@ class SkillScreen extends ConsumerWidget {
     final engine = ref.watch(pathEngineProvider)!;
     final learner = ref.watch(learnerProvider).value;
     final reviewDue = engine.reviewDue(st, DateTime.now());
-    final prereqGaps = engine.prerequisiteGaps(skill, standings);
+    final place = learner == null ? null : placeOf(learner);
+    final target = targetFor(skill, place);
+    final startsLater = place != null && skill.isFoundation && !engine.taught(skill, place);
+    final prereqGaps = engine.prerequisiteGaps(skill, standings, place);
     final t = Theme.of(context).textTheme;
     final minLevel = skill.templates.map((id) => templateById[id]!.minLevel).reduce((a, b) => a < b ? a : b);
 
@@ -68,19 +71,21 @@ class SkillScreen extends ConsumerWidget {
                     Row(children: [
                       Expanded(
                         child: Text(
-                          st.level >= skill.targetLevel ? 'At target' : (st.started ? 'Working towards L${skill.targetLevel}' : 'Not started'),
+                          startsLater && !st.started
+                              ? 'Taught from ${startLabel(skill.targets.first, place.board)}'
+                              : (st.level >= target ? 'At target' : (st.started ? 'Working towards L$target' : 'Not started')),
                           style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                         ),
                       ),
                       LevelChip(st.level),
                     ]),
                     const SizedBox(height: 10),
-                    LevelBar(level: st.level, target: skill.targetLevel, maxLevel: skill.maxLevel, faded: st.faded),
+                    LevelBar(level: st.level, target: target, maxLevel: skill.maxLevel, faded: st.faded),
                     const SizedBox(height: 10),
                     Text(
                       [
                         'You hold L${st.level}',
-                        'target L${skill.targetLevel}',
+                        'target L$target',
                         if (st.peakLevel > st.level) 'best so far L${st.peakLevel}',
                         if (st.started) '${st.attempts} answers',
                       ].join(' · '),
@@ -96,7 +101,7 @@ class SkillScreen extends ConsumerWidget {
               const SizedBox(height: 18),
               Text('The ladder', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
-              for (var l = minLevel; l <= skill.maxLevel; l++) _LadderRow(level: l, meaning: meaning(l), skill: skill, standing: st),
+              for (var l = minLevel; l <= skill.maxLevel; l++) _LadderRow(level: l, meaning: meaning(l), target: target, standing: st),
               if (prereqGaps.isNotEmpty) ...[
                 const SizedBox(height: 18),
                 Text('Helps to practise first', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
@@ -107,7 +112,7 @@ class SkillScreen extends ConsumerWidget {
                     contentPadding: EdgeInsets.zero,
                     leading: LevelChip(standings[p.id]?.level ?? 0),
                     title: Text(p.title),
-                    subtitle: Text('Target L${p.targetLevel}'),
+                    subtitle: Text('Target L${targetFor(p, place)}'),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.push('/skill/${p.id}'),
                   ),
@@ -156,10 +161,10 @@ class SkillScreen extends ConsumerWidget {
 }
 
 class _LadderRow extends StatelessWidget {
-  const _LadderRow({required this.level, required this.meaning, required this.skill, required this.standing});
+  const _LadderRow({required this.level, required this.meaning, required this.target, required this.standing});
   final int level;
   final String meaning;
-  final Skill skill;
+  final int target;
   final Standing standing;
 
   @override
@@ -167,7 +172,7 @@ class _LadderRow extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final ev = standing.levels.where((e) => e.level == level).firstOrNull;
     final held = standing.level >= level;
-    final isTarget = level == skill.targetLevel;
+    final isTarget = level == target;
     final threshold = (MasteryModel.thresholds[level]! * 100).round();
     final status = ev == null || ev.evidence < 0.5
         ? 'No answers yet'

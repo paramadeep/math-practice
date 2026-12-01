@@ -25,4 +25,12 @@ void main() {
     expect(Fraction(-4).markup(), '−4');
     expect(fractionMarkup(6, 8), '{6/8}');
   });
+
+  test('big numbers are grouped as in the textbooks', () {
+    expect(showInt(999), '999');
+    expect(showInt(4732), '4,732');
+    expect(showInt(45732), '45,732');
+    expect(showInt(123456), '1,23,456');
+    expect(showInt(-1000), '${minus}1,000');
+  });
 }

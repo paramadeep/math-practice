@@ -16,6 +16,9 @@ class Learners extends Table {
 
   /// 1..3 for term books, 0 for a full-year book.
   IntColumn get term => integer()();
+
+  /// Daily practice goal in minutes; null = 60. (Schema 2.)
+  IntColumn get dailyMinutes => integer().nullable()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
   IntColumn get deletedAt => integer().nullable()();
@@ -56,6 +59,9 @@ class Attempts extends Table {
 
   /// What the student typed or picked.
   TextColumn get answer => text()();
+
+  /// The question as shown (prompt markup). Null before schema 2.
+  TextColumn get prompt => text().nullable()();
   TextColumn get errorKind => text().nullable()();
   IntColumn get at => integer()();
   TextColumn get deviceId => text()();
@@ -85,5 +91,15 @@ class AppDb extends _$AppDb {
         ));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.addColumn(learners, learners.dailyMinutes);
+            await m.addColumn(attempts, attempts.prompt);
+          }
+        },
+      );
 }

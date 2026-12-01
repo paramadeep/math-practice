@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/game/game_screen.dart';
@@ -7,6 +8,7 @@ import '../features/map/map_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/session/session_screen.dart';
 import '../features/skill/skill_screen.dart';
+import 'providers.dart';
 import 'theme.dart';
 
 final _router = GoRouter(
@@ -33,16 +35,20 @@ final _router = GoRouter(
   ],
 );
 
-class MathMeApp extends StatelessWidget {
+class MathMeApp extends ConsumerWidget {
   const MathMeApp({super.key});
 
   @override
-  Widget build(BuildContext context) => MaterialApp.router(
-        title: 'MathMe',
-        debugShowCheckedModeBanner: false,
-        theme: buildTheme(),
-        routerConfig: _router,
-      );
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Keep home sync running for the life of the app (no rebuilds).
+    ref.listen(syncProvider, (_, _) {});
+    return MaterialApp.router(
+      title: 'MathMe',
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(),
+      routerConfig: _router,
+    );
+  }
 }
 
 class _Shell extends StatelessWidget {
