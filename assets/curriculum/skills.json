@@ -1,0 +1,261 @@
+{
+  "formatVersion": 1,
+  "note": "Skills we can practise, attached to chapters by chapter id (see boards/*.json). Skill ids never change once shipped. targetLevel is our own judgment, not part of the official syllabus; a teacher should review it.",
+  "foundations": {
+    "id": "base.facts",
+    "title": "Number facts",
+    "skills": [
+      {
+        "id": "base.facts.add",
+        "title": "Addition facts",
+        "summary": "Add single digits fast; add a digit to a two-digit number with carrying.",
+        "targetLevel": 2,
+        "maxLevel": 2,
+        "prereqs": [],
+        "templates": ["facts.add"]
+      },
+      {
+        "id": "base.facts.sub",
+        "title": "Subtraction facts",
+        "summary": "Subtract single digits fast; subtract with borrowing.",
+        "targetLevel": 2,
+        "maxLevel": 2,
+        "prereqs": ["base.facts.add"],
+        "templates": ["facts.sub"]
+      },
+      {
+        "id": "base.facts.mul",
+        "title": "Times tables",
+        "summary": "Tables 2 to 12, fast.",
+        "targetLevel": 2,
+        "maxLevel": 2,
+        "prereqs": [],
+        "templates": ["facts.mul"]
+      },
+      {
+        "id": "base.facts.div",
+        "title": "Division facts",
+        "summary": "Divide using the tables 2 to 12.",
+        "targetLevel": 2,
+        "maxLevel": 2,
+        "prereqs": ["base.facts.mul"],
+        "templates": ["facts.div"]
+      }
+    ]
+  },
+  "chapters": {
+    "tn.g6.t3.fractions": {
+      "source": "Samacheer Kalvi Mathematics, Grade 6 Term III, Chapter 1 Fractions (English medium, 2022 printing), sections 1.1-1.7 and Exercises 1.1-1.2.",
+      "skills": [
+        {
+          "id": "tn.g6.t3.fractions.equivalent",
+          "title": "Equivalent fractions and simplest form",
+          "summary": "Multiply or divide top and bottom by the same number; simplify using the HCF.",
+          "section": "Recap",
+          "ref": "Ex 1.1 Q14",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": ["base.facts.mul", "base.facts.div"],
+          "templates": ["frac.equivalent"]
+        },
+        {
+          "id": "tn.g6.t3.fractions.compare",
+          "title": "Compare unlike fractions",
+          "summary": "Make the denominators equal (LCM), then compare the numerators.",
+          "section": "1.2",
+          "ref": "Ex 1.1 Q11, Q15",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": ["tn.g6.t3.fractions.equivalent"],
+          "templates": ["frac.compare"]
+        },
+        {
+          "id": "tn.g6.t3.fractions.add-sub",
+          "title": "Add and subtract unlike fractions",
+          "summary": "Use the LCM of the denominators; give the answer in simplest form.",
+          "section": "1.3",
+          "ref": "Ex 1.1 Q3, Q12",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": ["tn.g6.t3.fractions.equivalent"],
+          "templates": ["frac.add-sub"]
+        },
+        {
+          "id": "tn.g6.t3.fractions.improper-mixed",
+          "title": "Improper and mixed fractions",
+          "summary": "Change improper fractions to mixed fractions and back.",
+          "section": "1.4",
+          "ref": "Ex 1.1 Q4",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": ["base.facts.mul", "base.facts.div"],
+          "templates": ["frac.improper-mixed"]
+        },
+        {
+          "id": "tn.g6.t3.fractions.add-sub-mixed",
+          "title": "Add and subtract mixed fractions",
+          "summary": "Work with whole parts and fraction parts, carrying or borrowing 1.",
+          "section": "1.5",
+          "ref": "Ex 1.1 Q1, Q7, Q8; Ex 1.2 Q1-Q3",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": ["tn.g6.t3.fractions.add-sub", "tn.g6.t3.fractions.improper-mixed"],
+          "templates": ["frac.add-sub-mixed"]
+        },
+        {
+          "id": "tn.g6.t3.fractions.multiply",
+          "title": "Multiply fractions",
+          "summary": "Top times top, bottom times bottom; change mixed fractions to improper first.",
+          "section": "1.6",
+          "ref": "Ex 1.1 Q5, Q9; Ex 1.2 Q4",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": ["tn.g6.t3.fractions.improper-mixed", "tn.g6.t3.fractions.equivalent"],
+          "templates": ["frac.multiply"]
+        },
+        {
+          "id": "tn.g6.t3.fractions.divide",
+          "title": "Divide fractions",
+          "summary": "Multiply by the reciprocal of the divisor.",
+          "section": "1.7",
+          "ref": "Ex 1.1 Q6, Q10, Q13; Ex 1.2 Q5",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": ["tn.g6.t3.fractions.multiply"],
+          "templates": ["frac.divide"]
+        }
+      ]
+    },
+    "tn.g6.t3.integers": {
+      "source": "Samacheer Kalvi Mathematics, Grade 6 Term III, Chapter 2 Integers (English medium, 2022 printing), sections 2.1-2.3 and Exercises 2.1-2.2.",
+      "skills": [
+        {
+          "id": "tn.g6.t3.integers.represent",
+          "title": "Integers in daily life",
+          "summary": "Below zero, loss, west, depth: negative. Above zero, profit, east, height: positive.",
+          "section": "2.1, 2.2.1",
+          "ref": "Ex 2.1 Q1, Q6; Ex 2.2 Q1, Q9",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": [],
+          "templates": ["int.represent"]
+        },
+        {
+          "id": "tn.g6.t3.integers.number-line",
+          "title": "Integers on the number line",
+          "summary": "Move right to go up, left to go down.",
+          "section": "2.2",
+          "ref": "Ex 2.1 Q3, Q4, Q14, Q15; Ex 2.2 Q4, Q11",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": ["tn.g6.t3.integers.represent"],
+          "templates": ["int.number-line"]
+        },
+        {
+          "id": "tn.g6.t3.integers.opposite",
+          "title": "Opposite of a number",
+          "summary": "Same distance from 0, other side: the opposite of 7 is -7.",
+          "section": "2.2.2",
+          "ref": "Ex 2.1 Q5, Q13, Q16",
+          "targetLevel": 3,
+          "maxLevel": 3,
+          "prereqs": ["tn.g6.t3.integers.number-line"],
+          "templates": ["int.opposite"]
+        },
+        {
+          "id": "tn.g6.t3.integers.succ-pred",
+          "title": "Predecessor and successor",
+          "summary": "The successor is one more, the predecessor one less.",
+          "section": "2.3.1",
+          "ref": "Section 2.3.1",
+          "targetLevel": 2,
+          "maxLevel": 3,
+          "prereqs": ["tn.g6.t3.integers.number-line"],
+          "templates": ["int.succ-pred"]
+        },
+        {
+          "id": "tn.g6.t3.integers.compare",
+          "title": "Compare integers",
+          "summary": "The integer further right on the number line is greater.",
+          "section": "2.3.2",
+          "ref": "Ex 2.1 Q2, Q9",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": ["tn.g6.t3.integers.number-line"],
+          "templates": ["int.compare"]
+        },
+        {
+          "id": "tn.g6.t3.integers.order",
+          "title": "Order integers",
+          "summary": "Ascending and descending order; counting integers between two numbers.",
+          "section": "2.3",
+          "ref": "Ex 2.1 Q8, Q10, Q11, Q12",
+          "targetLevel": 3,
+          "maxLevel": 3,
+          "prereqs": ["tn.g6.t3.integers.compare"],
+          "templates": ["int.order"]
+        }
+      ]
+    },
+    "nios.c.integers": {
+      "source": "NIOS Open Basic Education, Level C Mathematics, Lesson 2 Integers, sections 2.1-2.7.",
+      "skills": [
+        {
+          "id": "nios.c.integers.number-line",
+          "title": "Integers on the number line and their order",
+          "summary": "Represent, compare and order integers on the number line.",
+          "section": "2.2-2.4",
+          "ref": "Lesson 2, sections 2.2-2.4",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": [],
+          "templates": ["int.number-line", "int.compare", "int.order"]
+        },
+        {
+          "id": "nios.c.integers.absolute",
+          "title": "Absolute value",
+          "summary": "The distance from 0, never negative: |-7| = 7.",
+          "section": "2.5",
+          "ref": "Lesson 2, section 2.5",
+          "targetLevel": 2,
+          "maxLevel": 3,
+          "prereqs": ["nios.c.integers.number-line"],
+          "templates": ["int.absolute"]
+        },
+        {
+          "id": "nios.c.integers.add-sub",
+          "title": "Add and subtract integers",
+          "summary": "Same signs: add and keep the sign. Different signs: subtract and take the sign of the bigger size. Subtracting means adding the opposite.",
+          "section": "2.6.1-2.6.4",
+          "ref": "Lesson 2, Check your progress 1-4",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": ["nios.c.integers.number-line", "nios.c.integers.absolute", "base.facts.add", "base.facts.sub"],
+          "templates": ["int.add-sub"]
+        },
+        {
+          "id": "nios.c.integers.mul-div",
+          "title": "Multiply and divide integers",
+          "summary": "Same signs give a positive answer, different signs a negative one.",
+          "section": "2.6.5-2.6.8",
+          "ref": "Lesson 2, Check your progress 5-7",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": ["nios.c.integers.add-sub", "base.facts.mul", "base.facts.div"],
+          "templates": ["int.mul-div"]
+        },
+        {
+          "id": "nios.c.integers.grouping",
+          "title": "Grouping symbols and order of operations",
+          "summary": "Brackets first, then divide and multiply, then add and subtract.",
+          "section": "2.7",
+          "ref": "Lesson 2, section 2.7",
+          "targetLevel": 3,
+          "maxLevel": 4,
+          "prereqs": ["nios.c.integers.mul-div"],
+          "templates": ["int.grouping"]
+        }
+      ]
+    }
+  }
+}

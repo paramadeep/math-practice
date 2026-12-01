@@ -1,0 +1,378 @@
+{
+  "formatVersion": 1,
+  "board": "tn",
+  "name": "Samacheer Kalvi",
+  "fullName": "Tamil Nadu State Board (Samacheer Kalvi), English medium",
+  "source": "Chapter lists from the kal-imbamaai corpus (book tables of contents), imported 2026-12-01.",
+  "grades": [
+    {
+      "grade": 6,
+      "label": "Grade 6",
+      "books": [
+        {
+          "term": 1,
+          "label": "Term I",
+          "chapters": [
+            {
+              "id": "tn.g6.t1.numbers",
+              "number": 1,
+              "title": "Numbers"
+            },
+            {
+              "id": "tn.g6.t1.introduction-to-algebra",
+              "number": 2,
+              "title": "Introduction to Algebra"
+            },
+            {
+              "id": "tn.g6.t1.ratio-and-proportion",
+              "number": 3,
+              "title": "Ratio and Proportion"
+            },
+            {
+              "id": "tn.g6.t1.geometry",
+              "number": 4,
+              "title": "Geometry"
+            },
+            {
+              "id": "tn.g6.t1.statistics",
+              "number": 5,
+              "title": "Statistics"
+            },
+            {
+              "id": "tn.g6.t1.information-processing",
+              "number": 6,
+              "title": "Information Processing"
+            }
+          ]
+        },
+        {
+          "term": 2,
+          "label": "Term II",
+          "chapters": [
+            {
+              "id": "tn.g6.t2.numbers",
+              "number": 1,
+              "title": "Numbers"
+            },
+            {
+              "id": "tn.g6.t2.measurements",
+              "number": 2,
+              "title": "Measurements"
+            },
+            {
+              "id": "tn.g6.t2.bill-profit-and-loss",
+              "number": 3,
+              "title": "Bill, Profit and Loss"
+            },
+            {
+              "id": "tn.g6.t2.geometry",
+              "number": 4,
+              "title": "Geometry"
+            },
+            {
+              "id": "tn.g6.t2.information-processing",
+              "number": 5,
+              "title": "Information Processing"
+            }
+          ]
+        },
+        {
+          "term": 3,
+          "label": "Term III",
+          "chapters": [
+            {
+              "id": "tn.g6.t3.fractions",
+              "number": 1,
+              "title": "Fractions"
+            },
+            {
+              "id": "tn.g6.t3.integers",
+              "number": 2,
+              "title": "Integers"
+            },
+            {
+              "id": "tn.g6.t3.perimeter-and-area",
+              "number": 3,
+              "title": "Perimeter and Area"
+            },
+            {
+              "id": "tn.g6.t3.symmetry",
+              "number": 4,
+              "title": "Symmetry"
+            },
+            {
+              "id": "tn.g6.t3.information-processing",
+              "number": 5,
+              "title": "Information Processing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": 7,
+      "label": "Grade 7",
+      "books": [
+        {
+          "term": 1,
+          "label": "Term I",
+          "chapters": [
+            {
+              "id": "tn.g7.t1.number-system",
+              "number": 1,
+              "title": "Number System"
+            },
+            {
+              "id": "tn.g7.t1.measurements",
+              "number": 2,
+              "title": "Measurements"
+            },
+            {
+              "id": "tn.g7.t1.algebra",
+              "number": 3,
+              "title": "Algebra"
+            },
+            {
+              "id": "tn.g7.t1.direct-and-inverse-proportion",
+              "number": 4,
+              "title": "Direct and Inverse Proportion"
+            },
+            {
+              "id": "tn.g7.t1.geometry",
+              "number": 5,
+              "title": "Geometry"
+            },
+            {
+              "id": "tn.g7.t1.information-processing",
+              "number": 6,
+              "title": "Information Processing"
+            }
+          ]
+        },
+        {
+          "term": 2,
+          "label": "Term II",
+          "chapters": [
+            {
+              "id": "tn.g7.t2.number-system",
+              "number": 1,
+              "title": "Number System"
+            },
+            {
+              "id": "tn.g7.t2.measurements",
+              "number": 2,
+              "title": "Measurements"
+            },
+            {
+              "id": "tn.g7.t2.algebra",
+              "number": 3,
+              "title": "Algebra"
+            },
+            {
+              "id": "tn.g7.t2.geometry",
+              "number": 4,
+              "title": "Geometry"
+            },
+            {
+              "id": "tn.g7.t2.information-processing",
+              "number": 5,
+              "title": "Information Processing"
+            }
+          ]
+        },
+        {
+          "term": 3,
+          "label": "Term III",
+          "chapters": [
+            {
+              "id": "tn.g7.t3.number-system",
+              "number": 1,
+              "title": "Number System"
+            },
+            {
+              "id": "tn.g7.t3.percentage-and-simple-interest",
+              "number": 2,
+              "title": "Percentage and Simple Interest"
+            },
+            {
+              "id": "tn.g7.t3.algebra",
+              "number": 3,
+              "title": "Algebra"
+            },
+            {
+              "id": "tn.g7.t3.geometry",
+              "number": 4,
+              "title": "Geometry"
+            },
+            {
+              "id": "tn.g7.t3.statistics",
+              "number": 5,
+              "title": "Statistics"
+            },
+            {
+              "id": "tn.g7.t3.information-processing",
+              "number": 6,
+              "title": "Information Processing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": 8,
+      "label": "Grade 8",
+      "books": [
+        {
+          "term": 0,
+          "label": "Full year",
+          "chapters": [
+            {
+              "id": "tn.g8.numbers",
+              "number": 1,
+              "title": "Numbers"
+            },
+            {
+              "id": "tn.g8.measurements",
+              "number": 2,
+              "title": "Measurements"
+            },
+            {
+              "id": "tn.g8.algebra",
+              "number": 3,
+              "title": "Algebra"
+            },
+            {
+              "id": "tn.g8.life-mathematics",
+              "number": 4,
+              "title": "Life Mathematics"
+            },
+            {
+              "id": "tn.g8.geometry",
+              "number": 5,
+              "title": "Geometry"
+            },
+            {
+              "id": "tn.g8.statistics",
+              "number": 6,
+              "title": "Statistics"
+            },
+            {
+              "id": "tn.g8.information-processing",
+              "number": 7,
+              "title": "Information Processing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": 9,
+      "label": "Grade 9",
+      "books": [
+        {
+          "term": 0,
+          "label": "Full year",
+          "chapters": [
+            {
+              "id": "tn.g9.set-language",
+              "number": 1,
+              "title": "Set Language"
+            },
+            {
+              "id": "tn.g9.real-numbers",
+              "number": 2,
+              "title": "Real Numbers"
+            },
+            {
+              "id": "tn.g9.algebra",
+              "number": 3,
+              "title": "Algebra"
+            },
+            {
+              "id": "tn.g9.geometry",
+              "number": 4,
+              "title": "Geometry"
+            },
+            {
+              "id": "tn.g9.coordinate-geometry",
+              "number": 5,
+              "title": "Coordinate Geometry"
+            },
+            {
+              "id": "tn.g9.trigonometry",
+              "number": 6,
+              "title": "Trigonometry"
+            },
+            {
+              "id": "tn.g9.mensuration",
+              "number": 7,
+              "title": "Mensuration"
+            },
+            {
+              "id": "tn.g9.statistics",
+              "number": 8,
+              "title": "Statistics"
+            },
+            {
+              "id": "tn.g9.probability",
+              "number": 9,
+              "title": "Probability"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": 10,
+      "label": "Grade 10",
+      "books": [
+        {
+          "term": 0,
+          "label": "Full year",
+          "chapters": [
+            {
+              "id": "tn.g10.relations-and-functions",
+              "number": 1,
+              "title": "Relations and Functions"
+            },
+            {
+              "id": "tn.g10.numbers-and-sequences",
+              "number": 2,
+              "title": "Numbers and Sequences"
+            },
+            {
+              "id": "tn.g10.algebra",
+              "number": 3,
+              "title": "Algebra"
+            },
+            {
+              "id": "tn.g10.geometry",
+              "number": 4,
+              "title": "Geometry"
+            },
+            {
+              "id": "tn.g10.coordinate-geometry",
+              "number": 5,
+              "title": "Coordinate Geometry"
+            },
+            {
+              "id": "tn.g10.trigonometry",
+              "number": 6,
+              "title": "Trigonometry"
+            },
+            {
+              "id": "tn.g10.mensuration",
+              "number": 7,
+              "title": "Mensuration"
+            },
+            {
+              "id": "tn.g10.statistics-and-probability",
+              "number": 8,
+              "title": "Statistics and Probability"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

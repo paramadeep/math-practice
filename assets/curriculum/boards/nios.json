@@ -1,0 +1,121 @@
+{
+  "formatVersion": 1,
+  "board": "nios",
+  "name": "NIOS",
+  "fullName": "National Institute of Open Schooling, Open Basic Education",
+  "source": "Chapter lists from the kal-imbamaai corpus (book tables of contents), imported 2026-12-01.",
+  "grades": [
+    {
+      "grade": 8,
+      "label": "Level C (Class 8 level)",
+      "books": [
+        {
+          "term": 0,
+          "label": "Full course",
+          "chapters": [
+            {
+              "id": "nios.c.natural-and-whole-numbers-integers",
+              "number": 1,
+              "title": "Natural and Whole Numbers (integers)"
+            },
+            {
+              "id": "nios.c.integers",
+              "number": 2,
+              "title": "Integers"
+            },
+            {
+              "id": "nios.c.square-squareroot-and-cube-cube-root",
+              "number": 3,
+              "title": "Square, Squareroot and Cube, Cube Root"
+            },
+            {
+              "id": "nios.c.introduction-to-algebra",
+              "number": 4,
+              "title": "Introduction to Algebra"
+            },
+            {
+              "id": "nios.c.algebraic-expressions-and-operations",
+              "number": 5,
+              "title": "Algebraic Expressions and Operations"
+            },
+            {
+              "id": "nios.c.linear-equations-in-one-variable",
+              "number": 6,
+              "title": "Linear Equations in One Variable"
+            },
+            {
+              "id": "nios.c.ratio-and-proportion",
+              "number": 7,
+              "title": "Ratio and Proportion"
+            },
+            {
+              "id": "nios.c.percentage-and-it-s-application",
+              "number": 8,
+              "title": "Percentage and It's Application"
+            },
+            {
+              "id": "nios.c.simple-and-compound-interest",
+              "number": 9,
+              "title": "Simple and Compound Interest"
+            },
+            {
+              "id": "nios.c.fundamental-geometrical-concepts",
+              "number": 10,
+              "title": "Fundamental Geometrical Concepts"
+            },
+            {
+              "id": "nios.c.angle-and-parallel-lines",
+              "number": 11,
+              "title": "Angle and Parallel Lines"
+            },
+            {
+              "id": "nios.c.triangles-and-its-types",
+              "number": 12,
+              "title": "Triangles and its Types"
+            },
+            {
+              "id": "nios.c.quadrilaterals-and-its-types",
+              "number": 13,
+              "title": "Quadrilaterals and its Types"
+            },
+            {
+              "id": "nios.c.circle",
+              "number": 14,
+              "title": "Circle"
+            },
+            {
+              "id": "nios.c.congruent-and-symmetric-figures",
+              "number": 15,
+              "title": "Congruent and Symmetric Figures"
+            },
+            {
+              "id": "nios.c.area-of-plane-figure",
+              "number": 16,
+              "title": "Area of Plane Figure"
+            },
+            {
+              "id": "nios.c.volume-of-solids",
+              "number": 17,
+              "title": "Volume of Solids"
+            },
+            {
+              "id": "nios.c.introduction-to-statistics",
+              "number": 18,
+              "title": "Introduction to Statistics"
+            },
+            {
+              "id": "nios.c.introduction-of-vedic-mathematics",
+              "number": 19,
+              "title": "Introduction of Vedic Mathematics"
+            },
+            {
+              "id": "nios.c.application-of-vedic-mathematics",
+              "number": 20,
+              "title": "Application of Vedic Mathematics"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
